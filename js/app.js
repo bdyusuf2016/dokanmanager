@@ -1003,10 +1003,15 @@ window.App = {
 
         const overlays = document.querySelectorAll('.modal-overlay');
         overlays.forEach(overlay => {
+            let isMouseDownOnOverlay = false;
+            overlay.addEventListener('mousedown', (e) => {
+                isMouseDownOnOverlay = (e.target === overlay);
+            });
             overlay.addEventListener('click', (e) => {
-                if (e.target === overlay) {
+                if (e.target === overlay && isMouseDownOnOverlay) {
                     overlay.classList.remove('active');
                 }
+                isMouseDownOnOverlay = false;
             });
         });
     },
