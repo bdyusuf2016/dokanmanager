@@ -355,10 +355,11 @@ window.InventoryManager = {
     },
 
     printBarcodeSticker() {
+        this.applyStickerPrintStyles(true);
         window.print();
     },
 
-    /* Batch Barcode Sticker Printing */
+    /* Batch Barcode Sticker Printing & Page Setup */
     batchStickerItems: [],
 
     toggleSelectAll(checked) {
@@ -392,6 +393,7 @@ window.InventoryManager = {
         }).filter(item => item.id);
 
         this.populateBatchProductDropdown();
+        this.loadSavedStickerPageSettings();
         this.renderBatchItemsTable();
         this.renderBatchPreview();
 
@@ -483,22 +485,119 @@ window.InventoryManager = {
         if (badge) badge.textContent = totalCopies;
     },
 
+    /* Page & Printer Customization Methods */
+    onPaperFormatChange() {
+        const formatSelect = document.getElementById('batchPaperFormat');
+        const customPanel = document.getElementById('stickerCustomPanel');
+        if (!formatSelect) return;
+
+        const val = formatSelect.value;
+        const presets = {
+            'roll-50x25': { width: 50, height: 25, margin: 1, cols: 1, fontSize: 'normal', barcodePx: 35 },
+            'roll-40x30': { width: 40, height: 30, margin: 1, cols: 1, fontSize: 'normal', barcodePx: 35 },
+            'roll-50x30': { width: 50, height: 30, margin: 1, cols: 1, fontSize: 'normal', barcodePx: 40 },
+            'roll-38x25-2col': { width: 38, height: 25, margin: 1, cols: 2, fontSize: 'small', barcodePx: 25 },
+            'a4-30': { width: 63.5, height: 29.6, margin: 2, cols: 3, fontSize: 'normal', barcodePx: 35 },
+            'a4-24': { width: 70, height: 36, margin: 2, cols: 2, fontSize: 'normal', barcodePx: 40 }
+        };
+
+        if (val === 'custom') {
+            if (customPanel) customPanel.style.display = 'block';
+        } else if (presets[val]) {
+            const p = presets[val];
+            if (document.getElementById('stickerWidthMm')) document.getElementById('stickerWidthMm').value = p.width;
+            if (document.getElementById('stickerHeightMm')) document.getElementById('stickerHeightMm').value = p.height;
+            if (document.getElementById('stickerMarginMm')) document.getElementById('stickerMarginMm').value = p.margin;
+            if (document.getElementById('stickerColsCount')) document.getElementById('stickerColsCount').value = p.cols;
+            if (document.getElementById('stickerFontSize')) document.getElementById('stickerFontSize').value = p.fontSize;
+            if (document.getElementById('stickerBarcodePx')) document.getElementById('stickerBarcodePx').value = p.barcodePx;
+        }
+
+        this.saveStickerPageSettings();
+        this.renderBatchPreview();
+    },
+
+    toggleCustomStickerSettings() {
+        const customPanel = document.getElementById('stickerCustomPanel');
+        if (!customPanel) return;
+        const isHidden = customPanel.style.display === 'none' || !customPanel.style.display;
+        customPanel.style.display = isHidden ? 'block' : 'none';
+        if (isHidden) {
+            const formatSelect = document.getElementById('batchPaperFormat');
+            if (formatSelect) formatSelect.value = 'custom';
+        }
+    },
+
+    updateCustomStickerSettings() {
+        this.saveStickerPageSettings();
+        this.renderBatchPreview();
+    },
+
+    getStickerPageSettings() {
+        return {
+            format: document.getElementById('batchPaperFormat')?.value || 'roll-50x25',
+            width: parseFloat(document.getElementById('stickerWidthMm')?.value) || 50,
+            height: parseFloat(document.getElementById('stickerHeightMm')?.value) || 25,
+            margin: parseFloat(document.getElementById('stickerMarginMm')?.value) || 1,
+            cols: parseInt(document.getElementById('stickerColsCount')?.value) || 1,
+            fontSize: document.getElementById('stickerFontSize')?.value || 'normal',
+            barcodePx: parseInt(document.getElementById('stickerBarcodePx')?.value) || 35,
+            showShop: document.getElementById('batchShowShopName')?.checked !== false,
+            showPrice: document.getElementById('batchShowPrice')?.checked !== false,
+            showCode: document.getElementById('batchShowCode')?.checked !== false
+        };
+    },
+
+    saveStickerPageSettings() {
+        const settings = this.getStickerPageSettings();
+        localStorage.setItem('dokan_sticker_settings_v2', JSON.stringify(settings));
+    },
+
+    loadSavedStickerPageSettings() {
+        try {
+            const saved = localStorage.getItem('dokan_sticker_settings_v2');
+            if (!saved) return;
+            const cfg = JSON.parse(saved);
+            if (document.getElementById('batchPaperFormat')) document.getElementById('batchPaperFormat').value = cfg.format || 'roll-50x25';
+            if (document.getElementById('stickerWidthMm')) document.getElementById('stickerWidthMm').value = cfg.width || 50;
+            if (document.getElementById('stickerHeightMm')) document.getElementById('stickerHeightMm').value = cfg.height || 25;
+            if (document.getElementById('stickerMarginMm')) document.getElementById('stickerMarginMm').value = cfg.margin || 1;
+            if (document.getElementById('stickerColsCount')) document.getElementById('stickerColsCount').value = cfg.cols || 1;
+            if (document.getElementById('stickerFontSize')) document.getElementById('stickerFontSize').value = cfg.fontSize || 'normal';
+            if (document.getElementById('stickerBarcodePx')) document.getElementById('stickerBarcodePx').value = cfg.barcodePx || 35;
+            if (document.getElementById('batchShowShopName')) document.getElementById('batchShowShopName').checked = cfg.showShop !== false;
+            if (document.getElementById('batchShowPrice')) document.getElementById('batchShowPrice').checked = cfg.showPrice !== false;
+            if (document.getElementById('batchShowCode')) document.getElementById('batchShowCode').checked = cfg.showCode !== false;
+            if (cfg.format === 'custom') {
+                const customPanel = document.getElementById('stickerCustomPanel');
+                if (customPanel) customPanel.style.display = 'block';
+            }
+        } catch (e) {
+            console.warn('Failed loading sticker settings:', e);
+        }
+    },
+
     renderBatchPreview() {
         const container = document.getElementById('batchBarcodePreviewContainer');
         if (!container) return;
 
-        const paperFormat = document.getElementById('batchPaperFormat')?.value || 'roll-50x25';
-        const showShop = document.getElementById('batchShowShopName')?.checked !== false;
-        const showPrice = document.getElementById('batchShowPrice')?.checked !== false;
-
+        const cfg = this.getStickerPageSettings();
         const settings = DataManager.getSettings();
         const shopName = settings.shopName || 'লাকী টেলিকম';
 
-        // Apply grid format class
-        container.className = `batch-preview-grid format-${paperFormat}`;
+        // Apply grid format CSS columns
+        container.className = `batch-preview-grid format-${cfg.format}`;
+        container.style.gridTemplateColumns = `repeat(${cfg.cols}, 1fr)`;
+
+        // Font scaling font-sizes
+        const fontScaleMap = {
+            small: { shop: '0.65rem', name: '0.75rem', price: '0.7rem', code: '0.65rem' },
+            normal: { shop: '0.75rem', name: '0.85rem', price: '0.8rem', code: '0.75rem' },
+            large: { shop: '0.85rem', name: '0.95rem', price: '0.9rem', code: '0.85rem' }
+        };
+        const fontStyles = fontScaleMap[cfg.fontSize] || fontScaleMap.normal;
 
         const products = DataManager.getProducts();
-
         let previewHtml = '';
 
         this.batchStickerItems.forEach(item => {
@@ -508,12 +607,12 @@ window.InventoryManager = {
             for (let i = 0; i < item.qty; i++) {
                 const svgId = `batchSvg_${p.id}_${i}`;
                 previewHtml += `
-                    <div class="single-sticker-card format-${paperFormat}">
-                        ${showShop ? `<div class="sticker-shop-title">${shopName}</div>` : ''}
-                        <div class="sticker-prod-title">${p.name}</div>
-                        ${showPrice ? `<div class="sticker-price">মূল্য: ৳<strong>${p.sellPrice}</strong></div>` : ''}
-                        <svg id="${svgId}" class="sticker-barcode-svg"></svg>
-                        <div class="sticker-barcode-num">${p.barcode}</div>
+                    <div class="single-sticker-card format-${cfg.format}" style="min-height:${cfg.height * 3.5}px; padding:6px; border:1px dashed #cccccc; border-radius:4px; text-align:center; background:#fff; color:#000;">
+                        ${cfg.showShop ? `<div class="sticker-shop-title" style="font-size:${fontStyles.shop}; font-weight:700; color:#333; margin-bottom:2px;">${shopName}</div>` : ''}
+                        <div class="sticker-prod-title" style="font-size:${fontStyles.name}; font-weight:600; line-height:1.1; margin-bottom:2px;">${p.name}</div>
+                        ${cfg.showPrice ? `<div class="sticker-price" style="font-size:${fontStyles.price}; font-weight:600; color:#000; margin-bottom:2px;">মূল্য: ৳<strong>${p.sellPrice}</strong></div>` : ''}
+                        <svg id="${svgId}" class="sticker-barcode-svg" style="max-width:100%; height:auto; display:block; margin:2px auto;"></svg>
+                        ${cfg.showCode ? `<div class="sticker-barcode-num" style="font-size:${fontStyles.code}; font-family:monospace; font-weight:600;">${p.barcode}</div>` : ''}
                     </div>
                 `;
             }
@@ -537,8 +636,8 @@ window.InventoryManager = {
                     try {
                         JsBarcode(`#${svgId}`, p.barcode, {
                             format: "CODE128",
-                            width: 1.5,
-                            height: 35,
+                            width: 1.4,
+                            height: cfg.barcodePx,
                             displayValue: false,
                             margin: 2
                         });
@@ -550,11 +649,64 @@ window.InventoryManager = {
         }
     },
 
+    applyStickerPrintStyles(isSingle = false) {
+        const cfg = this.getStickerPageSettings();
+        let styleTag = document.getElementById('dynamicStickerPrintStyle');
+        if (!styleTag) {
+            styleTag = document.createElement('style');
+            styleTag.id = 'dynamicStickerPrintStyle';
+            document.head.appendChild(styleTag);
+        }
+
+        const widthMm = cfg.width || 50;
+        const heightMm = cfg.height || 25;
+        const marginMm = cfg.margin || 1;
+        const cols = isSingle ? 1 : (cfg.cols || 1);
+
+        styleTag.innerHTML = `
+            @media print {
+                @page {
+                    size: ${widthMm}mm ${heightMm}mm !important;
+                    margin: ${marginMm}mm !important;
+                }
+                html, body {
+                    width: ${widthMm}mm !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    background: #ffffff !important;
+                }
+                .batch-preview-grid {
+                    display: grid !important;
+                    grid-template-columns: repeat(${cols}, 1fr) !important;
+                    gap: 1mm !important;
+                    width: 100% !important;
+                }
+                .single-sticker-card {
+                    box-sizing: border-box !important;
+                    width: 100% !important;
+                    height: ${heightMm}mm !important;
+                    max-height: ${heightMm}mm !important;
+                    padding: 1.5mm !important;
+                    border: none !important;
+                    page-break-inside: avoid !important;
+                    break-inside: avoid !important;
+                    overflow: hidden !important;
+                    display: flex !important;
+                    flex-direction: column !important;
+                    justify-content: center !important;
+                    align-items: center !important;
+                    text-align: center !important;
+                }
+            }
+        `;
+    },
+
     printBatchStickers() {
         if (this.batchStickerItems.length === 0) {
             alert('প্রিন্ট করার জন্য অন্তত একটি প্রোডাক্ট নির্বাচন করুন!');
             return;
         }
+        this.applyStickerPrintStyles(false);
         window.print();
     }
 };
