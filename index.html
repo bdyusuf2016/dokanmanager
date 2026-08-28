@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>দোকান ম্যানেজার - টেলিকম ও মোবাইল এক্সেসরিজ ERP</title>
+    <!-- Google Fonts: Inter & Hind Siliguri for sleek Bengali + English typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <div class="brand-text">
+                    <h2 data-i18n="brandTitle">দোকান ম্যানেজার</h2>
+                    <span class="badge badge-telecom" data-i18n="brandSub">টেলিকম ও এক্সেসরিজ</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item active" data-tab="dashboard">
+                        <a href="#dashboard"><i class="fa-solid fa-chart-pie"></i> <span data-i18n="navDashboard">ড্যাশবোর্ড</span></a>
+                    </li>
+                    <li class="nav-item" data-tab="pos">
+                        <a href="#pos"><i class="fa-solid fa-cart-shopping"></i> <span data-i18n="navPos">POS কুইক বিলিং</span></a>
+                    </li>
+                    <li class="nav-item" data-tab="inventory">
+                        <a href="#inventory"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="navInventory">স্টক ও ইনভেন্টরি</span></a>
+                    </li>
+                    <li class="nav-item" data-tab="recharge">
+                        <a href="#recharge"><i class="fa-solid fa-bolt"></i> <span data-i18n="navRecharge">ফ্লেক্সিলোড ও MFS</span></a>
+                    </li>
+                    <li class="nav-item" data-tab="dues">
+                        <a href="#dues"><i class="fa-solid fa-book"></i> <span data-i18n="navDues">কাস্টমার বাকির খাতা</span></a>
+                    </li>
+                    <li class="nav-item" data-tab="repair">
+                        <a href="#repair"><i class="fa-solid fa-screwdriver-wrench"></i> <span data-i18n="navRepair">মোবাইল সার্ভিসিং</span></a>
+                    </li>
+                    <li class="nav-item" data-tab="tradein">
+                        <a href="#tradein"><i class="fa-solid fa-handshake"></i> <span data-i18n="navTradein">পুরাতন ফোন কেনাবেচা</span></a>
+                    </li>
+                    <li class="nav-item" data-tab="reports">
+                        <a href="#reports"><i class="fa-solid fa-file-invoice-dollar"></i> <span data-i18n="navReports">লাভ-ক্ষতি ও খরচ</span></a>
+                    </li>
+                    <li class="nav-item" data-tab="settings">
+                        <a href="#settings"><i class="fa-solid fa-gear"></i> <span data-i18n="navSettings">সেটিংস ও থিম</span></a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="shop-info">
+                    <i class="fa-solid fa-store"></i>
+                    <div>
+                        <strong id="sidebarShopName">লাকী টেলিকম</strong>
+                        <small id="sidebarShopBranch">কালামপুর বাজার, ধামরাই, ঢাকা</small>
+                    </div>
+                </div>
+                <button class="theme-toggle-btn" id="themeToggleBtn" title="Theme Toggle">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <main class="main-content">
+            <!-- Header Bar -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="search-bar-global">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="globalSearchInput" placeholder="প্রোডাক্ট, IMEI, বাকির কাস্টমার বা রিপেয়ার জব খুঁজুন (Ctrl+K)...">
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="quick-stats-pill">
+                        <span class="dot pulse-green"></span>
+                        <span><span data-i18n="headerLiveSales">লাইভ সেলস</span>: ৳<strong id="headerTodaySales">0</strong></span>
+                    </div>
+
+                    <!-- Quick Language & Theme Switcher & DB Status in Header -->
+                    <div class="header-controls">
+                        <span id="dbStatusBadge" class="badge badge-warning" style="font-size:0.75rem; cursor:pointer;" title="Database Status">
+                            <i class="fa-solid fa-hard-drive"></i> LocalStorage Mode
+                        </span>
+                        <div class="lang-switch-header">
+                            <button class="hdr-lang-btn active" id="hdrLangBn" onclick="App.setLanguage('bn')">🇧🇩 বাংলা</button>
+                            <button class="hdr-lang-btn" id="hdrLangEn" onclick="App.setLanguage('en')">🇺🇸 ENG</button>
+                        </div>
+                        <button class="theme-toggle-header-btn" id="hdrThemeToggleBtn" title="Theme Toggle">
+                            <i class="fa-solid fa-moon"></i>
+                        </button>
+                    </div>
+
+                    <button class="btn btn-primary btn-sm" id="quickPosBtn">
+                        <i class="fa-solid fa-bolt"></i> <span data-i18n="quickNewBill">নতুন বিল (F2)</span>
+                    </button>
+                    <div class="user-profile">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Yusuf" alt="User Avatar" class="avatar">
+                        <div class="profile-info">
+                            <span class="user-name" data-i18n="userName">ইউসুফ আহমেদ</span>
+                            <span class="user-role" data-i18n="userRole">দোকান মালিক</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic View Panels -->
+            <div class="content-body">
+
+                <!-- 1. DASHBOARD VIEW -->
+                <section id="view-dashboard" class="view-panel active">
+                    <div class="panel-header">
+                        <div>
+                            <h2 data-i18n="dashTitle">দোকান ওভারভিউ</h2>
+                            <p class="subtitle" data-i18n="dashSubtitle">আজকের টেলিকম বিক্রি, রিচার্জ, বাকি ও ইনভেন্টরির সার্বিক চিত্র</p>
+                        </div>
+                        <div class="date-badge" id="currentDateBadge"></div>
+                    </div>
+
+                    <!-- Metrics Cards -->
+                    <div class="metrics-grid">
+                        <div class="metric-card cyan">
+                            <div class="metric-icon"><i class="fa-solid fa-cash-register"></i></div>
+                            <div class="metric-data">
+                                <span class="label" data-i18n="lblTodaySales">আজকের মোট বিক্রি</span>
+                                <h3 class="value">৳<span id="dashTodaySales">0</span></h3>
+                                <span class="trend positive"><i class="fa-solid fa-arrow-up"></i> <span data-i18n="trendSales">১৫.৪% বৃদ্ধি</span></span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card emerald">
+                            <div class="metric-icon"><i class="fa-solid fa-coins"></i></div>
+                            <div class="metric-data">
+                                <span class="label" data-i18n="lblNetProfit">আজকের আনুমানিক নিট লাভ</span>
+                                <h3 class="value">৳<span id="dashNetProfit">0</span></h3>
+                                <span class="trend positive"><i class="fa-solid fa-arrow-up"></i> <span data-i18n="trendProfit">মার্জিন ১৮.২%</span></span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card rose">
+                            <div class="metric-icon"><i class="fa-solid fa-book-open"></i></div>
+                            <div class="metric-data">
+                                <span class="label" data-i18n="lblTotalDues">মোট কাস্টমার বাকি (Due)</span>
+                                <h3 class="value">৳<span id="dashTotalDues">0</span></h3>
+                                <span class="trend negative" id="dashDueCountText">০ জনের নিকট বাকি</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card amber">
+                            <div class="metric-icon"><i class="fa-solid fa-mobile"></i></div>
+                            <div class="metric-data">
+                                <span class="label" data-i18n="lblMfsBalance">ফ্লেক্সিলোড ও MFS ক্যাশ</span>
+                                <h3 class="value">৳<span id="dashMfsBalance">0</span></h3>
+                                <span class="trend info"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="trendCash">ক্যাশ ইন/আউট ব্যালেন্স</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Sections Grid -->
+                    <div class="dashboard-grid">
+                        <!-- Left Column: Quick POS & Recent Transactions -->
+                        <div class="grid-card col-span-2">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="hdrRecentSales">সাম্প্রতিক বিক্রয় ইনভয়েস</span></h3>
+                                <button class="btn btn-outline btn-xs" id="viewAllSalesBtn" data-i18n="btnViewAll">সব দেখুন</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="custom-table" id="recentSalesTable">
+                                    <thead>
+                                        <tr>
+                                            <th data-i18n="thInvoiceId">ইনভয়েস আইডি</th>
+                                            <th data-i18n="thCustomer">কাস্টমার</th>
+                                            <th data-i18n="thItems">আইটেমস</th>
+                                            <th data-i18n="thPayMethod">পেমেন্ট মেথড</th>
+                                            <th data-i18n="thTotalAmt">মোট টাকা</th>
+                                            <th data-i18n="thAction">অ্যাকশন</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentSalesTbody">
+                                        <!-- JS rendered -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Low Stock & Repairing Status -->
+                        <div class="grid-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-triangle-exclamation color-warning"></i> <span data-i18n="hdrLowStock">লো-স্টক অ্যালার্ট</span> (<span id="dashLowStockCount">0</span>)</h3>
+                                <button class="btn btn-outline btn-xs" id="navToInventoryBtn" data-i18n="btnUpdateStock">স্টক আপডেট</button>
+                            </div>
+                            <div class="low-stock-list" id="dashLowStockList">
+                                <!-- JS rendered -->
+                            </div>
+
+                            <hr class="divider">
+
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-screwdriver-wrench color-info"></i> <span data-i18n="hdrActiveRepairs">মোবাইল সার্ভিসিং স্থিতি</span></h3>
+                                <span class="badge badge-info" id="dashActiveRepairsCount">0 রানিং</span>
+                            </div>
+                            <div class="repair-mini-list" id="dashRepairMiniList">
+                                <!-- JS rendered -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- 2. POS & BILLING VIEW -->
+                <section id="view-pos" class="view-panel">
+                    <div class="pos-layout">
+                        <!-- Left: Product Selection & Catalog -->
+                        <div class="pos-catalog">
+                            <div class="pos-filter-bar">
+                                <div class="search-input-wrap">
+                                    <i class="fa-solid fa-barcode"></i>
+                                    <input type="text" id="posSearchInput" placeholder="প্রোডাক্ট নাম, ক্যাটালগ বা স্ক্যান বারকোড..." autofocus>
+                                </div>
+                                <div class="category-pills" id="posCategoryPills">
+                                    <button class="pill active" data-cat="all" data-i18n="catAll">সব (All)</button>
+                                    <button class="pill" data-cat="Phones" data-i18n="catPhones">স্মার্টফোন</button>
+                                    <button class="pill" data-cat="Chargers" data-i18n="catChargers">চার্জার ও ক্যাবল</button>
+                                    <button class="pill" data-cat="Glass" data-i18n="catGlass">গ্লাস ও কভার</button>
+                                    <button class="pill" data-cat="Audio" data-i18n="catAudio">ইয়ারফোন ও সাউন্ড</button>
+                                    <button class="pill" data-cat="Power" data-i18n="catPower">পাওয়ার ব্যাংক</button>
+                                    <button class="pill" data-cat="SIM" data-i18n="catSim">সিম ও কাভার</button>
+                                </div>
+                            </div>
+
+                            <div class="product-cards-grid" id="posProductGrid">
+                                <!-- JS rendered product cards -->
+                            </div>
+                        </div>
+
+                        <!-- Right: Cart & Checkout Ledger -->
+                        <div class="pos-checkout">
+                            <div class="cart-header">
+                                <h3><i class="fa-solid fa-cart-shopping"></i> <span data-i18n="cartTitle">কার্ট তালিকা</span> (<span id="cartItemCount">0</span>)</h3>
+                                <button class="btn-text-danger" id="clearCartBtn"><i class="fa-solid fa-trash-can"></i> <span data-i18n="btnClearCart">খালি করুন</span></button>
+                            </div>
+
+                            <!-- Customer Selection in Cart -->
+                            <div class="cart-customer-selector">
+                                <i class="fa-solid fa-user"></i>
+                                <select id="cartCustomerSelect">
+                                    <option value="Cash Customer">সাধারণ কাস্টমার (ক্যাশ)</option>
+                                </select>
+                                <button class="btn btn-outline btn-xs" id="addNewCustomerQuickBtn" title="নতুন কাস্টমার যোগ"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+
+                            <!-- Cart Items List -->
+                            <div class="cart-items-container" id="cartItemsContainer">
+                                <div class="empty-cart-state">
+                                    <i class="fa-solid fa-basket-shopping"></i>
+                                    <p data-i18n="emptyCartMsg">কার্ট খালি রয়েছে। প্রোডাক্ট ক্লিক বা স্ক্যান করুন!</p>
+                                </div>
+                            </div>
+
+                            <!-- Payment & Discount Summary -->
+                            <div class="checkout-summary">
+                                <div class="summary-row">
+                                    <span data-i18n="lblSubtotal">সাবটোটাল</span>
+                                    <span>৳<strong id="cartSubtotal">0</strong></span>
+                                </div>
+                                <div class="summary-row">
+                                    <span data-i18n="lblDiscount">ছাড় / ডিসকাউন্ট (৳)</span>
+                                    <input type="number" id="cartDiscountInput" value="0" min="0" class="input-xs text-right">
+                                </div>
+                                <div class="summary-row total-row">
+                                    <span data-i18n="lblGrandTotal">সর্বমোট প্রদেয়</span>
+                                    <span class="total-amount">৳<strong id="cartGrandTotal">0</strong></span>
+                                </div>
+
+                                <!-- Payment Method Radio Group -->
+                                <div class="payment-method-group">
+                                    <label class="pay-method active">
+                                        <input type="radio" name="payMethod" value="Cash" checked>
+                                        <i class="fa-solid fa-money-bill-wave"></i> <span data-i18n="payCash">ক্যাশ</span>
+                                    </label>
+                                    <label class="pay-method">
+                                        <input type="radio" name="payMethod" value="bKash">
+                                        <i class="fa-solid fa-mobile-retro"></i> <span data-i18n="paybKash">বিকাশ</span>
+                                    </label>
+                                    <label class="pay-method">
+                                        <input type="radio" name="payMethod" value="Nagad">
+                                        <i class="fa-solid fa-wallet"></i> <span data-i18n="payNagad">নগদ</span>
+                                    </label>
+                                    <label class="pay-method">
+                                        <input type="radio" name="payMethod" value="Credit">
+                                        <i class="fa-solid fa-book"></i> <span data-i18n="payCredit">বাকিতে</span>
+                                    </label>
+                                </div>
+
+                                <button class="btn btn-success btn-block btn-lg" id="completeSaleBtn">
+                                    <i class="fa-solid fa-print"></i> <span data-i18n="btnCompleteSale">বিল সম্পন্ন ও রসিদ প্রিন্ট (Enter)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- 3. INVENTORY & STOCK VIEW -->
+                <section id="view-inventory" class="view-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 data-i18n="invTitle">স্টক ও ইনভেন্টরি ম্যানেজমেন্ট</h2>
+                            <p class="subtitle" data-i18n="invSubtitle">মোবাইল হ্যান্ডসেট (IMEI সহ) এবং এক্সেসরিজ স্টক ম্যানেজ করুন</p>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-outline" id="openBatchBarcodeModalBtn" onclick="InventoryManager.openBatchBarcodeModal()" title="নির্বাচিত বা সব পণ্যের একসাথে বারকোড স্টিকার প্রিন্ট করুন">
+                                <i class="fa-solid fa-layer-group"></i> <span data-i18n="btnBatchPrint">ব্যাচ স্টিকার প্রিন্ট</span>
+                            </button>
+                            <button class="btn btn-primary" id="openAddProductModalBtn">
+                                <i class="fa-solid fa-plus"></i> <span data-i18n="btnAddProduct">নতুন প্রোডাক্ট যোগ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Controls -->
+                    <div class="filter-card">
+                        <div class="filter-inputs">
+                            <div class="input-group">
+                                <i class="fa-solid fa-search"></i>
+                                <input type="text" id="invSearchInput" placeholder="পণ্যের নাম, মডেল বা বারকোড খুঁজুন...">
+                            </div>
+                            <select id="invCategorySelect">
+                                <option value="all" data-i18n="optAllCat">সব ক্যাটাগরি</option>
+                                <option value="Phones" data-i18n="catPhones">স্মার্টফোন (IMEI)</option>
+                                <option value="Chargers" data-i18n="catChargers">চার্জার ও ক্যাবল</option>
+                                <option value="Glass" data-i18n="catGlass">গ্লাস ও কভার</option>
+                                <option value="Audio" data-i18n="catAudio">ইয়ারফোন ও স্পিকার</option>
+                                <option value="Power" data-i18n="catPower">পাওয়ার ব্যাংক</option>
+                                <option value="SIM" data-i18n="catSim">সিম ও মেমোরি কার্ড</option>
+                            </select>
+                            <select id="invStockStatusSelect">
+                                <option value="all" data-i18n="optAllStock">সব স্টক স্ট্যাটাস</option>
+                                <option value="low" data-i18n="optLowStock">লো-স্টক (Low Stock)</option>
+                                <option value="in-stock" data-i18n="optInStock">পর্যাপ্ত স্টক</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Inventory Table -->
+                    <div class="grid-card">
+                        <div class="table-responsive">
+                            <table class="custom-table" id="inventoryTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40px; text-align: center;">
+                                            <input type="checkbox" id="selectAllInvCheck" onchange="InventoryManager.toggleSelectAll(this.checked)" title="সব পণ্য সিলেক্ট করুন">
+                                        </th>
+                                        <th data-i18n="thBarcode">বারকোড / আইডি</th>
+                                        <th data-i18n="thProdBrand">পণ্য ও ব্র্যান্ড</th>
+                                        <th data-i18n="thCategory">ক্যাটাগরি</th>
+                                        <th data-i18n="thBuyPrice">কেনা দাম</th>
+                                        <th data-i18n="thSellPrice">বিক্রি দাম</th>
+                                        <th data-i18n="thStockQty">স্টক পরিমাণ</th>
+                                        <th data-i18n="thImei">IMEI / সিরিয়াল</th>
+                                        <th data-i18n="thAction">অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryTbody">
+                                    <!-- JS rendered -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- 4. RECHARGE & MFS VIEW -->
+                <section id="view-recharge" class="view-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 data-i18n="rchTitle">ফ্লেক্সিলোড ও মোবাইল ব্যাংকিং (MFS) রেজিস্টার</h2>
+                            <p class="subtitle" data-i18n="rchSubtitle">দৈনিক রিচার্জ (GP, Robi, BL) এবং বিকাশ/নগদ ক্যাশ ইন ও ক্যাশ আউটের ডিজিটাল ক্যাশ খাতা</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <!-- Left Form: Entry creation -->
+                        <div class="grid-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-bolt"></i> <span data-i18n="rchFormHeader">নতুন রিচার্জ / MFS এনট্রি</span></h3>
+                            </div>
+                            <form id="rechargeForm">
+                                <div class="form-group">
+                                    <label data-i18n="lblServiceType">লেনদেনের ধরন (Service)</label>
+                                    <select id="mfsTypeSelect" class="form-control" required>
+                                        <optgroup label="ফ্লেক্সিলোড / রিচার্জ">
+                                            <option value="Flexi-GP">গ্রামীণফোন ফ্লেক্সিলোড</option>
+                                            <option value="Flexi-Robi">রবি / এয়ারটেল ই-লোড</option>
+                                            <option value="Flexi-BL">বাংলালিংক রিচার্জ</option>
+                                            <option value="Flexi-Teletalk">টেলিটক রিচার্জ</option>
+                                            <option value="Drive-Pack">বিশেষ ড্রাইভ অফার (Drive Pack)</option>
+                                        </optgroup>
+                                        <optgroup label="মোবাইল ব্যাংকিং (MFS)">
+                                            <option value="bKash-CashIn">বিকাশ ক্যাশ ইন (bKash Cash In)</option>
+                                            <option value="bKash-CashOut">বিকাশ ক্যাশ আউট (bKash Cash Out)</option>
+                                            <option value="Nagad-CashIn">নগদ ক্যাশ ইন (Nagad Cash In)</option>
+                                            <option value="Nagad-CashOut">নগদ ক্যাশ আউট (Nagad Cash Out)</option>
+                                            <option value="Rocket-CashIn">রকেট ক্যাশ ইন (Rocket Cash In)</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label data-i18n="lblCustPhone">গ্রাহকের ফোন নম্বর</label>
+                                    <input type="text" id="mfsCustomerPhone" class="form-control" placeholder="017XXXXXXXX" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label data-i18n="lblAmount">টাকার পরিমাণ (৳)</label>
+                                    <input type="number" id="mfsAmount" class="form-control" placeholder="500" min="10" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label data-i18n="lblCommission">প্রাপ্ত কমিশন / নিট লাভ (৳)</label>
+                                    <input type="number" id="mfsCommission" class="form-control" placeholder="অটো অথবা ম্যানুয়াল (যেমন: ১৫ টাকা)" value="0" step="0.5">
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <i class="fa-solid fa-check-circle"></i> <span data-i18n="btnSaveEntry">এনট্রি সেভ করুন</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Right Table: Recent Recharge Ledger -->
+                        <div class="grid-card col-span-2">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-list-check"></i> <span data-i18n="rchLedgerHeader">আজকের রিচার্জ ও MFS রেজিস্টার হিসেব</span></h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="custom-table" id="rechargeTable">
+                                    <thead>
+                                        <tr>
+                                            <th data-i18n="thTime">সময়</th>
+                                            <th data-i18n="thType">টাইপ</th>
+                                            <th data-i18n="thPhone">ফোন নম্বর</th>
+                                            <th data-i18n="lblAmount">পরিমাণ (৳)</th>
+                                            <th data-i18n="lblCommission">কমিশন (৳)</th>
+                                            <th data-i18n="thAction">অ্যাকশন</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rechargeTbody">
+                                        <!-- JS rendered -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- 5. CUSTOMER DUES VIEW -->
+                <section id="view-dues" class="view-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 data-i18n="duesTitle">কাস্টমার বাকির খাতা (Due Ledger)</h2>
+                            <p class="subtitle" data-i18n="duesSubtitle">কাস্টমারের বাকির তালিকা, বকেয়া আদায় ও ১-ক্লিক WhatsApp রিমাইন্ডার</p>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="openAddCustomerModalBtn">
+                                <i class="fa-solid fa-user-plus"></i> <span data-i18n="btnAddCustomerDue">নতুন বাকির কাস্টমার</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid-card">
+                        <div class="table-responsive">
+                            <table class="custom-table" id="duesTable">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="thCustomer">কাস্টমার নাম</th>
+                                        <th data-i18n="thPhone">মোবাইল নম্বর</th>
+                                        <th data-i18n="thAddressNote">ঠিকানা / নোট</th>
+                                        <th data-i18n="thDueDetails">মোট বাকির বিবরণ</th>
+                                        <th data-i18n="thTotalDue">সর্বমোট বাকি (৳)</th>
+                                        <th data-i18n="thAction">অ্যাকশন (আদায় ও মেসেজ)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="duesTbody">
+                                    <!-- JS rendered -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- 6. MOBILE REPAIRING VIEW -->
+                <section id="view-repair" class="view-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 data-i18n="repTitle">মোবাইল রিপেয়ারিং ও সার্ভিসিং ম্যানেজমেন্ট</h2>
+                            <p class="subtitle" data-i18n="repSubtitle">কাস্টমারের ফোন গ্রহণ, সমস্যা টোকেন জেনারেট ও ডেলিভারি স্ট্যাটাস ট্র্যাকিং</p>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="openAddRepairModalBtn">
+                                <i class="fa-solid fa-wrench"></i> <span data-i18n="btnAddRepairJob">নতুন জবশিট / টোকেন তৈরি</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid-card">
+                        <div class="table-responsive">
+                            <table class="custom-table" id="repairTable">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="thTokenId">টোকেন আইডি</th>
+                                        <th data-i18n="thCustMobile">কাস্টমার ও মোবাইল</th>
+                                        <th data-i18n="thPhoneModel">ফোন মডেল</th>
+                                        <th data-i18n="thProblemDetails">সমস্যা বিবরণ</th>
+                                        <th data-i18n="thEstBill">আনুমানিক বিল</th>
+                                        <th data-i18n="thAdvance">অ্যাডভান্স</th>
+                                        <th data-i18n="thStatus">স্ট্যাটাস</th>
+                                        <th data-i18n="thAction">অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="repairTbody">
+                                    <!-- JS rendered -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- 7. USED PHONE TRADE-IN VIEW -->
+                <section id="view-tradein" class="view-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 data-i18n="tradeTitle">পুরাতন ফোন কেনাবেচা ও NID ট্র্যাকার</h2>
+                            <p class="subtitle" data-i18n="tradeSubtitle">কাস্টমারের থেকে পুরাতন ফোন কেনার সঠিক রেকর্ড ও আইনি নিরাপত্তার জন্য NID ট্র্যাকিং</p>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="openAddTradeInModalBtn">
+                                <i class="fa-solid fa-mobile-retro"></i> <span data-i18n="btnAddTradeIn">নতুন পুরাতন ফোন ক্রয়</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid-card">
+                        <div class="table-responsive">
+                            <table class="custom-table" id="tradeinTable">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="thPurchaseDate">ক্রয় তারিখ</th>
+                                        <th data-i18n="thPhoneModel">ফোন মডেল</th>
+                                        <th data-i18n="thImei12">IMEI ১ & ২</th>
+                                        <th data-i18n="thSellerName">বিক্রেতার নাম ও মোবাইল</th>
+                                        <th data-i18n="thNidNo">NID নম্বর</th>
+                                        <th data-i18n="thPurchasePrice">ক্রয় মূল্য (৳)</th>
+                                        <th data-i18n="thStatus">স্ট্যাটাস</th>
+                                        <th data-i18n="thAction">অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tradeinTbody">
+                                    <!-- JS rendered -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- 8. REPORTS & EXPENSES VIEW -->
+                <section id="view-reports" class="view-panel">
+                    <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+                        <div>
+                            <h2 data-i18n="repDashTitle">লাভ-ক্ষতি ও খরচ ড্যাশবোর্ড (Financial Statement)</h2>
+                            <p class="subtitle" data-i18n="repDashSubtitle">দোকানের বেচা-কেনা, খরচ, রিচার্জ কমিশন এবং চূড়ান্ত নিট প্রফিট অ্যানালিটিক্স</p>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:0.5rem;">
+                            <label for="reportDateFilter" style="font-weight:600; font-size:0.88rem; color:var(--text-secondary);"><i class="fa-solid fa-calendar-days"></i> সময়কাল:</label>
+                            <select id="reportDateFilter" class="form-control" style="width: auto; padding: 0.4rem 0.8rem;">
+                                <option value="today" selected>আজকে (Today)</option>
+                                <option value="week">চলতি সপ্তাহ (This Week)</option>
+                                <option value="month">চলতি মাস (This Month)</option>
+                                <option value="all">সব সময় (All Time)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <!-- Left: Expense Form & List -->
+                        <div class="grid-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-receipt"></i> <span data-i18n="hdrExpenseEntry">দোকানের খরচ এনট্রি (Expenses)</span></h3>
+                            </div>
+                            <form id="expenseForm">
+                                <div class="form-group">
+                                    <label data-i18n="lblExpenseType">খরচের বিবরণ / টাইপ</label>
+                                    <select id="expenseType" class="form-control" required>
+                                        <option value="দোকান ভাড়া">দোকান ভাড়া</option>
+                                        <option value="বিদ্যুৎ বিল">বিদ্যুৎ বিল</option>
+                                        <option value="স্টাফ নাস্তা / চা">স্টাফ নাস্তা / চা</option>
+                                        <option value="স্টাফ বেতন">স্টাফ বেতন</option>
+                                        <option value="পরিবহন খরচ">পরিবহন খরচ</option>
+                                        <option value="অন্যান্য খরচ">অন্যান্য খরচ</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="lblAmount">টাকার পরিমাণ (৳)</label>
+                                    <input type="number" id="expenseAmount" class="form-control" placeholder="1000" required>
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="lblNote">নোট / মন্তব্য</label>
+                                    <input type="text" id="expenseNote" class="form-control" placeholder="যেমন: চলতি মাসের কারেন্ট বিল">
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-plus-circle"></i> <span data-i18n="btnSaveExpense">খরচ সেভ করুন</span></button>
+                            </form>
+
+                            <hr class="divider">
+
+                            <div class="card-header">
+                                <h3><span data-i18n="hdrTodayExpenses">আজকের খরচ সমূহ</span></h3>
+                            </div>
+                            <ul class="expense-list" id="expenseList">
+                                <!-- JS rendered -->
+                            </ul>
+                        </div>
+
+                        <!-- Right: Profit Breakdown & Visual Analytics -->
+                        <div class="grid-card col-span-2">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-line"></i> <span data-i18n="hdrFinancialSummary">আর্থিক হিসাবের সারসংক্ষেপ (Profit & Loss)</span></h3>
+                            </div>
+
+                            <div class="finance-breakdown">
+                                <div class="finance-box blue">
+                                    <span data-i18n="lblTotalProdSales">মোট এক্সেসরিজ ও ফোন বিক্রি</span>
+                                    <h4>৳<span id="repTotalSales">0</span></h4>
+                                </div>
+                                <div class="finance-box green">
+                                    <span data-i18n="lblGrossMargin">পণ্য বিক্রয়ের মূল লাভ</span>
+                                    <h4>৳<span id="repGrossProfit">0</span></h4>
+                                </div>
+                                <div class="finance-box purple">
+                                    <span data-i18n="lblMfsCommission">রিচার্জ ও MFS কমিশন</span>
+                                    <h4>৳<span id="repTotalCommission">0</span></h4>
+                                </div>
+                                <div class="finance-box red">
+                                    <span data-i18n="lblTotalShopExpenses">দোকানের মোট খরচ</span>
+                                    <h4>৳<span id="repTotalExpenses">0</span></h4>
+                                </div>
+                            </div>
+
+                            <div class="net-profit-banner">
+                                <div>
+                                    <h3><span data-i18n="lblFinalNetProfit">আজকের চূড়ান্ত নিট লাভ (Net Profit)</span></h3>
+                                    <p data-i18n="descNetProfitFormula">(পণ্য বিক্রির লাভ + MFS কমিশন - মোট খরচ)</p>
+                                </div>
+                                <div class="profit-amount">
+                                    ৳<span id="repFinalNetProfit">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. SETTINGS VIEW -->
+                <section id="view-settings" class="view-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 data-i18n="settingsTitle">দোকান সেটিংস ও কাস্টমাইজেশন (Settings)</h2>
+                            <p class="subtitle" data-i18n="settingsSubtitle">দোকানের প্রোফাইল, ভ্যাট/ট্যাক্স, ইনভয়েস, লো-স্টক অ্যালার্ট, ভাষা, থিম এবং ব্যাকআপ রিস্টোর ম্যানেজ করুন</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <!-- Card 1: Shop Profile Settings -->
+                        <div class="grid-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-store"></i> <span data-i18n="cfgShopProfileHeader">দোকান প্রোফাইল ও ইনভয়েস হেডার</span></h3>
+                            </div>
+                            <form id="settingsShopForm">
+                                <div class="form-group">
+                                    <label data-i18n="lblShopName">দোকানের নাম (Shop Name)</label>
+                                    <input type="text" id="cfgShopName" class="form-control" value="লাকী টেলিকম" required>
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="lblShopBranch">শাখা / ব্রাঞ্চ (Branch / Location)</label>
+                                    <input type="text" id="cfgShopBranch" class="form-control" value="কালামপুর বাজার, ধামরাই, ঢাকা">
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="lblHotline">হটলাইন ফোন (Hotline Phone)</label>
+                                    <input type="text" id="cfgShopPhone" class="form-control" value="01911175276">
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="lblReceiptFooter">ইনভয়েস ফুটার বার্তা (Receipt Footer Message)</label>
+                                    <input type="text" id="cfgReceiptFooter" class="form-control" value="*** ধন্যবাদ আবার আসবেন ***">
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="lblDefaultWarranty">ডিফল্ট ওয়ারেন্টি শর্তাবলী (Default Warranty Terms)</label>
+                                    <input type="text" id="cfgDefaultWarranty" class="form-control" value="৭ দিনের রিপ্লেসমেন্ট ওয়ারেন্টি প্রযোজ্য">
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-save"></i> <span data-i18n="btnSaveProfile">প্রোফাইল সেভ করুন</span></button>
+                            </form>
+                        </div>
+
+                        <!-- Card 2: Invoice & Tax Options -->
+                        <div class="grid-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-receipt"></i> <span data-i18n="cfgInvoiceOptionsHeader">ইনভয়েস, ভ্যাট ও বিলিং সেটিংস</span></h3>
+                            </div>
+                            <form id="settingsInvoiceForm">
+                                <div class="form-group">
+                                    <label data-i18n="lblVatRate">ভ্যাট / ট্যাক্স শতকরা (VAT Rate %)</label>
+                                    <input type="number" id="cfgVatRate" class="form-control" value="0" min="0" max="20" step="0.5">
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="lblShowDueOnReceipt">মেমোতে কাস্টমার বাকি প্রদর্শন করবেন?</label>
+                                    <select id="cfgShowDueSummary" class="form-control">
+                                        <option value="yes" data-i18n="optYes">হ্যাঁ (প্রদর্শন করুন)</option>
+                                        <option value="no" data-i18n="optNo">না (হাইড রাখুন)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="lblReceiptPaperSize">ইনভয়েস পেপার সাইজ (Invoice Paper Size)</label>
+                                    <select id="cfgReceiptPaperSize" class="form-control">
+                                        <option value="80mm" data-i18n="opt80mm">80mm (3-Inch Standard Thermal POS)</option>
+                                        <option value="57mm" data-i18n="opt57mm">57mm (2-Inch Mini Bluetooth POS)</option>
+                                        <option value="A4" data-i18n="optA4">A4 Full Sheet Memo (Laser/Inkjet)</option>
+                                        <option value="A5">A5 Half Sheet Memo (148mm x 210mm)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="lblBarcodePaperSize">বারকোড স্টিকার পেপার সাইজ</label>
+                                    <select id="cfgBarcodeStickerSize" class="form-control">
+                                        <option value="50x25" data-i18n="optStandardSticker">Standard (50mm x 25mm)</option>
+                                        <option value="mini" data-i18n="optMiniSticker">Mini Stencil Label</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-sliders"></i> <span data-i18n="btnSaveInvoiceCfg">ইনভয়েস কনফিগ সেভ করুন</span></button>
+                            </form>
+                        </div>
+
+                        <!-- Card 3: Stock Alert & Commission Settings -->
+                        <div class="grid-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-bell"></i> <span data-i18n="cfgStockAlertHeader">স্টক অ্যালার্ট ও MFS কমিশন হার</span></h3>
+                            </div>
+                            <form id="settingsAlertsForm">
+                                <div class="form-group">
+                                    <label data-i18n="lblLowStockLimit">লো-স্টক নোটিফিকেশন লিমিট (Low Stock Limit)</label>
+                                    <input type="number" id="cfgLowStockLimit" class="form-control" value="5" min="1" max="50">
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="lblFlexiCommRate">ফ্লেক্সিলোড ডিফল্ট কমিশন (%)</label>
+                                    <input type="number" id="cfgFlexiRate" class="form-control" value="2.7" step="0.1">
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="lblMfsCommRate">bKash/Nagad ক্যাশআউট কমিশন (%)</label>
+                                    <input type="number" id="cfgMfsRate" class="form-control" value="0.4" step="0.1">
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-check"></i> <span data-i18n="btnSaveAlertCfg">অ্যালার্ট সেটিংস সেভ করুন</span></button>
+                            </form>
+                        </div>
+
+                        <!-- Card 4: Language & Theme Settings -->
+                        <div class="grid-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-language"></i> <span data-i18n="cfgLangThemeHeader">ভাষা ও থিম কাস্টমাইজেশন</span></h3>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label data-i18n="lblSysLang">সিস্টেম ভাষা (Language / ভাষা)</label>
+                                <div class="language-toggle-group" style="display:flex; gap:0.5rem; margin-top:4px;">
+                                    <button class="btn btn-outline btn-block active" id="langBnBtn" onclick="App.setLanguage('bn')">
+                                        🇧🇩 বাংলা (Bengali)
+                                    </button>
+                                    <button class="btn btn-outline btn-block" id="langEnBtn" onclick="App.setLanguage('en')">
+                                        🇺🇸 English (ইংরেজি)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <hr class="divider" style="margin: 1rem 0;">
+
+                            <div class="form-group">
+                                <label data-i18n="lblDesignTheme">ডিজাইন থিম (Interface Theme)</label>
+                                <div style="display:flex; gap:0.5rem; margin-top:4px;">
+                                    <button class="btn btn-outline btn-block" id="themeDarkBtn" onclick="App.setTheme('dark')">
+                                        <i class="fa-solid fa-moon"></i> <span data-i18n="themeDark">ডার্ক মোড (Dark)</span>
+                                    </button>
+                                    <button class="btn btn-outline btn-block" id="themeLightBtn" onclick="App.setTheme('light')">
+                                        <i class="fa-solid fa-sun"></i> <span data-i18n="themeLight">লাইট মোড (Light)</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 5: Database Backup, Restore & Reset -->
+                        <div class="grid-card col-span-2">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-database"></i> <span data-i18n="cfgBackupHeader">ডেটা ব্যাকআপ, রিস্টোর ও ফ্যাক্টরি রিসেট</span></h3>
+                            </div>
+                            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;" data-i18n="descBackup">আপনার দোকানের যাবতীয় বিক্রয়, ইনভেন্টরি স্টক, বাকির হিসেব ব্যাকআপ রাখুন বা ফাইল আপলোড করে রিস্টোর করুন।</p>
+                            
+                            <div class="grid-2-col">
+                                <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                                    <label style="font-size:0.85rem; font-weight:600;" data-i18n="lblExportJson">১. JSON ব্যাকআপ ডাউনলোড</label>
+                                    <button class="btn btn-success btn-block" onclick="App.exportBackupData()">
+                                        <i class="fa-solid fa-download"></i> <span data-i18n="btnExportBackup">JSON ব্যাকআপ ডাউনলোড করুন</span>
+                                    </button>
+                                </div>
+
+                                <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                                    <label style="font-size:0.85rem; font-weight:600;" data-i18n="lblImportJson">২. JSON ফাইল থেকে রিস্টোর</label>
+                                    <input type="file" id="importJsonFile" accept=".json" class="form-control" style="padding: 0.35rem 0.5rem;" onchange="App.importBackupData(event)">
+                                </div>
+                            </div>
+
+                            <hr class="divider" style="margin: 1.25rem 0 0.85rem 0;">
+
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <strong style="color:var(--accent-rose);" data-i18n="lblDangerZone">ডেঞ্জার জোন (Danger Zone)</strong>
+                                    <p style="font-size:0.8rem; color:var(--text-muted);" data-i18n="descFactoryReset">সমস্ত ডেটা মুছে ফেলে প্রাথমিক স্যাম্পল ডেমো ডেটা ব্যাক আনুন</p>
+                                </div>
+                                <button class="btn btn-outline" onclick="App.resetFactoryData()" style="color:var(--accent-rose); border-color:var(--accent-rose);">
+                                    <i class="fa-solid fa-rotate-left"></i> <span data-i18n="btnResetFactory">ফ্যাক্টরি রিসেট</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL DIALOGS -->
+
+    <!-- Modal 1: Thermal & A4 Print Invoice Receipt -->
+    <div class="modal-overlay" id="thermalReceiptModal">
+        <div class="modal-card receipt-modal">
+            <div class="modal-header no-print">
+                <h3><i class="fa-solid fa-print"></i> <span data-i18n="receiptHeaderTitle">ইনভয়েস রসিদ (Print Preview)</span></h3>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <label for="receiptModalPaperSelector" style="font-size:0.8rem; color:var(--text-secondary);">সাইজ:</label>
+                    <select id="receiptModalPaperSelector" class="form-control input-xs" style="width:auto; font-weight:600; cursor:pointer;" onchange="App.changeReceiptPaperSize(this.value)">
+                        <option value="80mm">80mm POS Memo</option>
+                        <option value="57mm">57mm Mini POS</option>
+                        <option value="A4" selected>A4 Full Page Memo</option>
+                        <option value="A5">A5 Half Sheet Memo</option>
+                    </select>
+                    <button class="close-modal-btn" data-close="thermalReceiptModal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="thermal-receipt" id="printableReceiptContent">
+                    <div class="receipt-watermark paid" id="recWatermark">PAID</div>
+                    <div class="receipt-header-two-columns">
+                        <!-- Column 1: Shop Logo & Name -->
+                        <div class="receipt-col-left">
+                            <img src="img/logo.png" alt="Lucky Telecom Logo" class="receipt-logo">
+                            <div class="receipt-header-text">
+                                <h2>লাকী টেলিকম</h2>
+                                <p class="receipt-branch">কালামপুর বাজার, ধামরাই, ঢাকা</p>
+                                <p class="receipt-phone">হটলাইন: 01911175276</p>
+                            </div>
+                        </div>
+
+                        <!-- Column 2: Invoice Metadata -->
+                        <div class="receipt-col-right">
+                            <div class="receipt-meta-box">
+                                <div class="meta-item"><span data-i18n="lblMemoNo">মেমো #</span>: <strong id="recId">INV-1001</strong></div>
+                                <div class="meta-item"><span data-i18n="lblMemoDate">তারিখ</span>: <strong id="recDate">2026-07-23</strong></div>
+                                <div class="meta-item"><span data-i18n="lblMemoCustomer">কাস্টমার</span>: <strong id="recCustomer">Cash Customer</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr class="dashed">
+
+                    <table class="receipt-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 8%; text-align: center;">ক্রম#</th>
+                                <th data-i18n="thItem">আইটেম</th>
+                                <th data-i18n="thQty" style="text-align: center;">পরিমাণ</th>
+                                <th style="text-align: right;">মূল্য (BDT)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recItemsTbody">
+                            <!-- Items inserted dynamically -->
+                        </tbody>
+                    </table>
+                    <hr class="dashed">
+
+                    <div class="receipt-middle-summary-row">
+                        <div class="receipt-qrcode-box" title="Scan to Verify Invoice">
+                            <canvas id="receiptQrCanvas" style="display:none;"></canvas>
+                            <img id="receiptQrImg" alt="Invoice QR" src="" style="width: 70px; height: 70px; object-fit: contain;">
+                            <small style="display:block; font-size: 8.5px; color: #64748b; margin-top: 2px;">Scan to Verify</small>
+                        </div>
+
+                        <div class="receipt-summary">
+                            <div class="r-row"><span data-i18n="lblSubtotal">সাবটোটাল:</span><span id="recSubtotal">0</span></div>
+                            <div class="r-row"><span data-i18n="lblDiscount">ছাড় (Discount):</span><span id="recDiscount">0</span></div>
+                            <div class="r-row total"><span data-i18n="lblGrandTotal">সর্বমোট প্রদেয় (BDT):</span><span id="recTotal">0</span></div>
+                            <div class="r-row"><span data-i18n="lblPayMethod">পেমেন্ট মাধ্যম:</span><span id="recPayMethod">ক্যাশ</span></div>
+                        </div>
+                    </div>
+                    <hr class="dashed">
+                    <div class="receipt-footer">
+                        <div class="a4-signatures">
+                            <div class="sig-box"><span>গ্রাহকের স্বাক্ষর</span></div>
+                            <div class="sig-box"><span>বিক্রেতার স্বাক্ষর</span></div>
+                        </div>
+
+                        <p class="receipt-footer-msg">*** ধন্যবাদ আবার আসবেন ***</p>
+                        <small class="powered-by">Powered by Dokan Manager ERP</small>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer no-print">
+                <button class="btn btn-outline" data-close="thermalReceiptModal" data-i18n="btnClose">বন্ধ করুন</button>
+                <button class="btn btn-primary" id="printThermalBtn"><i class="fa-solid fa-print"></i> <span data-i18n="btnPrintMemo">প্রিন্ট মেমো (Print)</span></button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal 2: Add New Product / Stock -->
+    <div class="modal-overlay" id="addProductModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-plus-circle"></i> <span data-i18n="modalAddProdTitle">ইনভেন্টরিতে নতুন প্রোডাক্ট যোগ</span></h3>
+                <button class="close-modal-btn" data-close="addProductModal">&times;</button>
+            </div>
+            <form id="addProductForm">
+                <div class="modal-body grid-2-col">
+                    <div class="form-group">
+                        <label data-i18n="lblProdName">প্রোডাক্ট নাম ও ব্র্যান্ড</label>
+                        <input type="text" id="newProdName" class="form-control" placeholder="যেমন: Baseus 20W Fast Charger" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="thCategory">ক্যাটাগরি</label>
+                        <select id="newProdCat" class="form-control" required>
+                            <option value="Chargers" data-i18n="catChargers">চার্জার ও ক্যাবল</option>
+                            <option value="Phones" data-i18n="catPhones">স্মার্টফোন (Handset)</option>
+                            <option value="Glass" data-i18n="catGlass">গ্লাস ও কাভার</option>
+                            <option value="Audio" data-i18n="catAudio">ইয়ারফোন ও সাউন্ড</option>
+                            <option value="Power" data-i18n="catPower">পাওয়ার ব্যাংক</option>
+                            <option value="SIM" data-i18n="catSim">সিম ও কাভার</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="thBuyPrice">কেনা দাম (৳)</label>
+                        <input type="number" id="newProdBuy" class="form-control" placeholder="350" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="thSellPrice">বিক্রি দাম (৳)</label>
+                        <input type="number" id="newProdSell" class="form-control" placeholder="550" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="thStockQty">স্টক পরিমাণ (Pcs)</label>
+                        <input type="number" id="newProdStock" class="form-control" placeholder="20" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="thBarcode">বারকোড (ঐচ্ছিক)</label>
+                        <input type="text" id="newProdBarcode" class="form-control" placeholder="অটো জেনারেট বা টাইপ করুন">
+                    </div>
+                    <div class="form-group col-span-2">
+                        <label style="color:var(--accent-cyan); font-weight:600;"><i class="fa-solid fa-sliders"></i> <span data-i18n="lblCategoryProps">ক্যাটাগরি ভিত্তিক ডায়নামিক প্রপার্টিজ (অটো সিলেক্টেড)</span></label>
+                        <div id="dynamicCategoryProps" class="grid-2-col" style="background: var(--bg-main); padding: 0.85rem; border-radius: var(--radius-md); border: 1px dashed var(--border-color-light);">
+                            <!-- Dynamic fields injected via JS based on category choice -->
+                        </div>
+                    </div>
+                    <div class="form-group col-span-2">
+                        <label data-i18n="lblImeiSerial">IMEI / সিরিয়াল নম্বরসমূহ (যদি হ্যান্ডসেট হয়, কমা দিয়ে আলাদা করুন)</label>
+                        <input type="text" id="newProdImei" class="form-control" placeholder="864501049281726, 864501049281727">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" data-close="addProductModal" data-i18n="btnCancel">বাতিল</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="btnAddProduct">প্রোডাক্ট যোগ করুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Modal 3: Repairing Jobsheet Modal -->
+    <div class="modal-overlay" id="addRepairModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-screwdriver-wrench"></i> <span data-i18n="modalAddRepairTitle">নতুন মোবাইল সার্ভিসিং জবশিট তৈরি</span></h3>
+                <button class="close-modal-btn" data-close="addRepairModal">&times;</button>
+            </div>
+            <form id="addRepairForm">
+                <div class="modal-body grid-2-col">
+                    <div class="form-group">
+                        <label data-i18n="lblCustName">কাস্টমারের নাম</label>
+                        <input type="text" id="repCustName" class="form-control" placeholder="যেমন: মো: আরিফুল ইসলাম" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lblCustPhone">মোবাইল নম্বর</label>
+                        <input type="text" id="repCustPhone" class="form-control" placeholder="018XXXXXXXX" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="thPhoneModel">ফোন ব্র্যান্ড ও মডেল</label>
+                        <input type="text" id="repDeviceModel" class="form-control" placeholder="যেমন: Redmi Note 11 Pro" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lblPasscode">পাসকোড / প্যাটার্ন (যদি থাকে)</label>
+                        <input type="text" id="repDevicePass" class="form-control" placeholder="1234 / Pattern L">
+                    </div>
+                    <div class="form-group col-span-2">
+                        <label data-i18n="thProblemDetails">সমস্যা বিবরণ (Problem Details)</label>
+                        <input type="text" id="repProblemText" class="form-control" placeholder="যেমন: ডিসপ্লে ভাঙা ও চার্জিং পোর্ট লুজ" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="thEstBill">আনুমানিক বিল (৳)</label>
+                        <input type="number" id="repEstCost" class="form-control" placeholder="1500" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="thAdvance">অগ্রিম / অ্যাডভান্স জমা (৳)</label>
+                        <input type="number" id="repAdvance" class="form-control" placeholder="500" value="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" data-close="addRepairModal" data-i18n="btnCancel">বাতিল</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="btnGenToken">টোকেন জেনারেট করুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Modal 4: Used Phone Trade-in Entry -->
+    <div class="modal-overlay" id="addTradeInModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-handshake"></i> <span data-i18n="modalAddTradeTitle">পুরাতন ফোন কেনা ও NID রেকর্ড এনট্রি</span></h3>
+                <button class="close-modal-btn" data-close="addTradeInModal">&times;</button>
+            </div>
+            <form id="addTradeInForm">
+                <div class="modal-body grid-2-col">
+                    <div class="form-group">
+                        <label data-i18n="thPhoneModel">ফোন মডেল</label>
+                        <input type="text" id="tradeModel" class="form-control" placeholder="যেমন: Samsung Galaxy M31 (6/128GB)" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lblImei1">IMEI ১ নম্বর</label>
+                        <input type="text" id="tradeImei" class="form-control" placeholder="358920194827163" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lblSellerName">বিক্রেতার নাম</label>
+                        <input type="text" id="tradeSellerName" class="form-control" placeholder="যেমন: রফিক উদ্দিন" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lblSellerPhone">বিক্রেতার মোবাইল নম্বর</label>
+                        <input type="text" id="tradeSellerPhone" class="form-control" placeholder="017XXXXXXXX" required>
+                    </div>
+                    <div class="form-group col-span-2">
+                        <label data-i18n="thNidNo">বিক্রেতার NID কার্ড নম্বর</label>
+                        <input type="text" id="tradeSellerNid" class="form-control" placeholder="199283746592817" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="thPurchasePrice">ক্রয় মূল্য (৳)</label>
+                        <input type="number" id="tradePrice" class="form-control" placeholder="8500" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lblCondition">অবস্থা / এক্সেসরিজ সাথে আছে?</label>
+                        <input type="text" id="tradeCondition" class="form-control" placeholder="ক্যাশ মেমো ও মেমোরি কার্ড সহ">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" data-close="addTradeInModal" data-i18n="btnCancel">বাতিল</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="btnSaveRecord">রেকর্ড সেভ করুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 5: Add Customer Due Modal -->
+    <div class="modal-overlay" id="addCustomerModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-plus"></i> <span data-i18n="modalAddCustomerTitle">নতুন বাকির খাতা অ্যাকাউন্ট</span></h3>
+                <button class="close-modal-btn" data-close="addCustomerModal">&times;</button>
+            </div>
+            <form id="addCustomerForm">
+                <div class="modal-body grid-2-col">
+                    <div class="form-group">
+                        <label data-i18n="lblCustName">কাস্টমারের নাম</label>
+                        <input type="text" id="dueCustName" class="form-control" placeholder="যেমন: মো: বেলাল হোসেন" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lblCustPhone">মোবাইল নম্বর</label>
+                        <input type="text" id="dueCustPhone" class="form-control" placeholder="019XXXXXXXX" required>
+                    </div>
+                    <div class="form-group col-span-2">
+                        <label data-i18n="lblAddressNote">ঠিকানা / নোট</label>
+                        <input type="text" id="dueCustAddress" class="form-control" placeholder="যেমন: দোকান নং ৫, গ্রাউন্ড ফ্লোর">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lblInitialDue">প্রাথমিক বাকির পরিমাণ (৳)</label>
+                        <input type="number" id="dueCustAmount" class="form-control" placeholder="1200" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lblDueNote">বাকির বিবরণ / পণ্য</label>
+                        <input type="text" id="dueCustNote" class="form-control" placeholder="যেমন: ইয়ারফোন ও গ্লাস বাকি">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" data-close="addCustomerModal" data-i18n="btnCancel">বাতিল</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="btnCreateAccount">অ্যাবাউন্ট তৈরি করুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Barcode Stencil Modal -->
+    <div class="modal-overlay" id="barcodeModal">
+        <div class="modal-card barcode-card">
+            <div class="modal-header no-print">
+                <h3><i class="fa-solid fa-barcode"></i> <span data-i18n="modalBarcodeTitle">বারকোড স্টিকার প্রিন্ট</span></h3>
+                <button class="close-modal-btn" data-close="barcodeModal">&times;</button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="barcode-preview-box">
+                    <h4 id="bcProdName">Baseus 20W Fast Charger</h4>
+                    <span class="bc-price"><span data-i18n="lblPrice">মূল্য</span>: ৳<strong id="bcProdPrice">550</strong></span>
+                    <svg id="barcodeSvg"></svg>
+                    <span class="bc-code" id="bcProdCode">DKN-884920</span>
+                </div>
+            </div>
+            <div class="modal-footer no-print">
+                <button class="btn btn-outline" data-close="barcodeModal" data-i18n="btnClose">বন্ধ করুন</button>
+                <button class="btn btn-primary" onclick="InventoryManager.printBarcodeSticker()"><i class="fa-solid fa-print"></i> <span data-i18n="btnPrintSticker">স্টিকার প্রিন্ট</span></button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Batch Barcode Sticker Printing Modal -->
+    <div class="modal-overlay" id="batchBarcodeModal">
+        <div class="modal-card modal-lg batch-barcode-card">
+            <div class="modal-header no-print">
+                <h3><i class="fa-solid fa-layer-group"></i> <span data-i18n="modalBatchBarcodeTitle">ব্যাচ বারকোড স্টিকার প্রিন্ট ও কাস্টমাইজেশন</span></h3>
+                <button class="close-modal-btn" data-close="batchBarcodeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Top Toolbar: Product add & Layout setup -->
+                <div class="batch-config-bar no-print">
+                    <div class="form-row grid-3">
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-plus-circle"></i> <span data-i18n="lblAddProductToBatch">ব্যাচে প্রোডাক্ট যোগ করুন</span></label>
+                            <div class="input-with-btn" style="display:flex; gap:6px;">
+                                <select id="batchAddProdSelect" class="form-control">
+                                    <!-- Filled by JS -->
+                                </select>
+                                <button class="btn btn-outline" onclick="InventoryManager.addBatchProductFromSelect()" title="যোগ করুন"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-file-lines"></i> <span data-i18n="lblPaperFormat">লেবেল পেপার ফরম্যাট</span></label>
+                            <select id="batchPaperFormat" class="form-control" onchange="InventoryManager.renderBatchPreview()">
+                                <option value="roll-50x25" data-i18n="optThermalRoll">থার্মাল লেবেল রোল (50mm x 25mm)</option>
+                                <option value="a4-30" data-i18n="optA4Sheet30">A4 স্টিকার পেপার (৩০ টি লেবেল - 3x10 Grid)</option>
+                                <option value="a4-24" data-i18n="optA4Sheet24">A4 স্টিকার পেপার (২৪ টি লেবেল - 2x12 Grid)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-toggle-on"></i> <span data-i18n="lblStickerDisplays">স্টিকারে প্রদর্শন</span></label>
+                            <div style="display:flex; gap:12px; margin-top:6px;">
+                                <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" id="batchShowShopName" checked onchange="InventoryManager.renderBatchPreview()"> <span data-i18n="lblShopName">দোকানের নাম</span></label>
+                                <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" id="batchShowPrice" checked onchange="InventoryManager.renderBatchPreview()"> <span data-i18n="lblPrice">বিক্রয় মূল্য</span></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Selected Batch Products List -->
+                <div class="batch-items-section no-print" style="margin-top:12px;">
+                    <h5 style="margin-bottom: 8px; font-weight: 600;"><i class="fa-solid fa-list-check"></i> <span data-i18n="hdrSelectedProducts">প্রিন্টিং লিস্ট ও কপি সংখ্যা</span> (<span id="batchTotalCountBadge">0</span> টি স্টিকার)</h5>
+                    <div class="table-responsive" style="max-height: 170px; overflow-y: auto;">
+                        <table class="custom-table table-sm">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="thBarcode">বারকোড</th>
+                                    <th data-i18n="thProdBrand">পণ্যের নাম</th>
+                                    <th data-i18n="thSellPrice">মূল্য</th>
+                                    <th data-i18n="thStockQty">মজুদ স্টক</th>
+                                    <th style="width: 130px;" data-i18n="thPrintQty">প্রিন্ট কপি সংখ্যা</th>
+                                    <th style="width: 50px; text-align:center;" data-i18n="thAction">অ্যাকশন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batchItemsTbody">
+                                <!-- JS rendered -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <hr class="no-print" style="margin: 1rem 0; border-color: var(--border-color);">
+
+                <!-- Live Preview Grid Area -->
+                <div class="batch-preview-wrapper">
+                    <div class="preview-header no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
+                        <h5 style="font-weight: 600; margin:0;"><i class="fa-solid fa-eye"></i> <span data-i18n="hdrLiveStickerPreview">লাইভ প্রিন্ট প্রিভিউ</span></h5>
+                        <small style="color:var(--text-muted);" data-i18n="txtBatchPrintHint">প্রিন্টারে যেমন দেখাবে ঠিক তেমনই নিচে প্রিভিউ দেখানো হচ্ছে</small>
+                    </div>
+                    
+                    <div id="batchBarcodePreviewContainer" class="batch-preview-grid format-roll-50x25">
+                        <!-- Dynamic SVG stickers injected here -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer no-print">
+                <button class="btn btn-outline" data-close="batchBarcodeModal" data-i18n="btnClose">বন্ধ করুন</button>
+                <button class="btn btn-primary" onclick="InventoryManager.printBatchStickers()"><i class="fa-solid fa-print"></i> <span data-i18n="btnPrintAllStickers">সব স্টিকার এক ক্লিকে প্রিন্ট করুন</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/pos.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/ledger.js"></script>
+    <script src="js/repair.js"></script>
+    <script src="js/tradein.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
