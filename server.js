@@ -4,6 +4,8 @@ const path = require('path');
 const dotenv = require('dotenv');
 const { initDatabase } = require('./config/db');
 const apiRoutes = require('./routes/api');
+const authRoutes = require('./routes/auth');
+const rbacDemoRoutes = require('./routes/rbac-demo');
 
 dotenv.config();
 
@@ -18,7 +20,9 @@ app.use(express.urlencoded({ extended: true }));
 // Serve static frontend files
 app.use(express.static(path.join(__dirname, './')));
 
-// Mount API routes
+// Mount auth and RBAC routes
+app.use('/api/auth', authRoutes);
+app.use('/api/rbac', rbacDemoRoutes);
 app.use('/api', apiRoutes);
 
 // SPA Fallback Route

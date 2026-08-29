@@ -75,16 +75,9 @@ window.PosEngine = {
         }
 
         // Payment Method radio selection
-        const payMethodLabels = document.querySelectorAll('.payment-method-group .pay-method');
-        const payMethodInputs = document.querySelectorAll('input[name="payMethod"]');
+        this.bindPaymentMethodRadioEvents();
 
-        payMethodInputs.forEach(input => {
-            input.addEventListener('change', () => {
-                payMethodLabels.forEach(lbl => lbl.classList.remove('active'));
-                const activeLabel = input.closest('.pay-method');
-                if (activeLabel) activeLabel.classList.add('active');
-            });
-        });
+        // Clear Cart
 
         // Clear Cart
         const clearBtn = document.getElementById('clearCartBtn');
@@ -112,6 +105,19 @@ window.PosEngine = {
         }
     },
 
+    bindPaymentMethodRadioEvents() {
+        const payMethodLabels = document.querySelectorAll('.payment-method-group .pay-method');
+        const payMethodInputs = document.querySelectorAll('input[name="payMethod"]');
+
+        payMethodInputs.forEach(input => {
+            input.addEventListener('change', () => {
+                payMethodLabels.forEach(lbl => lbl.classList.remove('active'));
+                const activeLabel = input.closest('.pay-method');
+                if (activeLabel) activeLabel.classList.add('active');
+            });
+        });
+    },
+
     updateCustomerOptions() {
         const select = document.getElementById('cartCustomerSelect');
         if (!select) return;
@@ -126,14 +132,17 @@ window.PosEngine = {
         const grid = document.getElementById('posProductGrid');
         if (!grid) return;
 
+        const activeModule = DataManager.getActiveBusinessModule();
         const products = DataManager.getProducts();
         const filtered = products.filter(p => {
+            const pMod = p.module || (['Pens', 'Notebooks', 'Books', 'Paper', 'Art', 'Office'].includes(p.category) ? 'stationery' : (['Staples', 'Snacks', 'Beverages', 'Toiletries', 'Spices', 'Dairy'].includes(p.category) ? 'grocery' : 'telecom'));
+            const matchModule = (activeModule === 'hybrid' || pMod === activeModule);
             const matchCat = this.selectedCat === 'all' || p.category === this.selectedCat;
             const matchSearch = !this.searchQuery ||
                 p.name.toLowerCase().includes(this.searchQuery) ||
                 p.barcode.includes(this.searchQuery) ||
                 (p.imei && p.imei.some(i => i.includes(this.searchQuery)));
-            return matchCat && matchSearch;
+            return matchModule && matchCat && matchSearch;
         });
 
         if (filtered.length === 0) {
@@ -178,11 +187,12 @@ window.PosEngine = {
             this.cart.push({
                 id: prod.id,
                 name: prod.name,
+                barcode: prod.barcode || '',
                 price: prod.sellPrice,
                 buyPrice: prod.buyPrice,
                 qty: 1,
                 selectedImei: prod.imei && prod.imei.length > 0 ? prod.imei[0] : null,
-                warranty: '৭ দিনের ওয়ারেন্টি'
+                warranty: prod.warranty || ''
             });
         }
 
@@ -295,9 +305,24 @@ window.PosEngine = {
                 (custPhone && d.phone === custPhone) || (d.name.toLowerCase() === custName.toLowerCase())
             );
 
+            const itemsSummary = saleRecord.items.map(i => `${i.name} (x${i.qty})`).join(', ');
+
             if (existingDue) {
                 existingDue.amount += total;
                 existingDue.notes = (existingDue.notes ? existingDue.notes + ', ' : '') + `মেমো ${saleRecord.id}`;
+                if (!Array.isArray(existingDue.history)) existingDue.history = [];
+                existingDue.history.push({
+                    id: 'TXN-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                    date: saleRecord.date,
+                    time: saleRecord.time,
+                    type: 'due_added',
+                    description: `POS পণ্য ক্রয় - মেমো #${saleRecord.id}`,
+                    debit: total,
+                    credit: 0,
+                    balance: existingDue.amount,
+                    note: itemsSummary,
+                    payMethod: 'Credit'
+                });
                 DataManager.saveDues(dues, existingDue);
             } else {
                 const newDue = {
@@ -306,7 +331,19 @@ window.PosEngine = {
                     phone: custPhone || '01700000000',
                     address: 'POS ক্রেডিট মেমো',
                     notes: `ইনভয়েস ${saleRecord.id} এর বাকি টাকা`,
-                    amount: total
+                    amount: total,
+                    history: [{
+                        id: 'TXN-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                        date: saleRecord.date,
+                        time: saleRecord.time,
+                        type: 'due_added',
+                        description: `POS পণ্য ক্রয় - মেমো #${saleRecord.id}`,
+                        debit: total,
+                        credit: 0,
+                        balance: total,
+                        note: itemsSummary,
+                        payMethod: 'Credit'
+                    }]
                 };
                 dues.push(newDue);
                 DataManager.saveDues(dues, newDue);
@@ -333,35 +370,97 @@ window.PosEngine = {
 
         // Populate Printable Receipt Modal with Shop Settings
         const settings = DataManager.getSettings();
-        const recHeaderName = document.querySelector('#printableReceiptContent .receipt-header h2');
-        const recHeaderBranch = document.querySelector('#printableReceiptContent .receipt-header p:nth-child(2)');
-        const recHeaderPhone = document.querySelector('#printableReceiptContent .receipt-header p:nth-child(3)');
-        const recFooterMsg = document.querySelector('#printableReceiptContent .receipt-footer p');
+        const isEn = settings.language === 'en';
+        const isUnpaid = saleRecord.payMethod === 'Credit';
 
-        if (recHeaderName) recHeaderName.textContent = settings.shopName || 'আমাদের দোকান';
-        if (recHeaderBranch) recHeaderBranch.textContent = settings.shopBranch || '';
-        if (recHeaderPhone) recHeaderPhone.textContent = `${settings.language === 'en' ? 'Hotline' : 'হটলাইন'}: ${settings.hotline || ''}`;
-        if (recFooterMsg) recFooterMsg.textContent = settings.receiptFooter || '*** ধন্যবাদ আবার আসবেন ***';
+        const recNameEl = document.getElementById('recShopName');
+        const recBranchEl = document.getElementById('recShopBranch');
+        const recPhoneEl = document.getElementById('recShopPhone');
+        const recFooterEl = document.getElementById('recFooterMsg');
+        const recWarrantyEl = document.getElementById('recWarrantyText');
+        const recBilledByEl = document.getElementById('recBilledBy');
+
+        if (recNameEl) recNameEl.textContent = settings.shopName || 'আমাদের দোকান';
+        if (recBranchEl) recBranchEl.textContent = settings.shopBranch || '';
+        if (recPhoneEl) recPhoneEl.textContent = (isEn ? 'Hotline: ' : 'হটলাইন: ') + (settings.hotline || settings.shopPhone || '01911175276');
+        if (recFooterEl) recFooterEl.textContent = settings.receiptFooter || '*** ধন্যবাদ আবার আসবেন ***';
+        
+        // Dynamic Warranty Box: Only show if any item in cart has warranty
+        const recWarrantyNoteBox = document.getElementById('recWarrantyNote');
+        const hasAnyWarranty = saleRecord.items && saleRecord.items.some(i => i.warranty && i.warranty.trim() !== '');
+        if (recWarrantyNoteBox) {
+            if (hasAnyWarranty && settings.showWarrantyBox !== false) {
+                recWarrantyNoteBox.style.display = 'block';
+                if (recWarrantyEl) recWarrantyEl.textContent = settings.defaultWarranty || '৭ দিনের রিপ্লেসমেন্ট ওয়ারেন্টি প্রযোজ্য';
+            } else {
+                recWarrantyNoteBox.style.display = 'none';
+            }
+        }
+
+        if (recBilledByEl) {
+            const curUser = DataManager.getCurrentUser();
+            recBilledByEl.textContent = curUser ? curUser.name : 'Admin';
+        }
+
+        const univSettings = DataManager.getUniversalCommonSettings();
+        const poweredByEl = document.querySelector('#printableReceiptContent .powered-by');
+        if (poweredByEl) {
+            poweredByEl.textContent = univSettings.platformFooterText || 'Dokan Manager ERP System';
+        }
 
         document.getElementById('recId').textContent = saleRecord.id;
-        document.getElementById('recDate').textContent = saleRecord.date + ' (' + saleRecord.time + ')';
+        document.getElementById('recDate').textContent = saleRecord.date + ' (' + (saleRecord.time || '') + ')';
         document.getElementById('recCustomer').textContent = saleRecord.customer;
-        document.getElementById('recSubtotal').textContent = saleRecord.subtotal.toLocaleString();
-        document.getElementById('recDiscount').textContent = saleRecord.discount ? '-' + saleRecord.discount.toLocaleString() : '0';
-        document.getElementById('recTotal').textContent = saleRecord.total.toLocaleString();
+        document.getElementById('recSubtotal').textContent = Number(saleRecord.subtotal || saleRecord.total).toLocaleString();
+        document.getElementById('recDiscount').textContent = saleRecord.discount ? '-' + Number(saleRecord.discount).toLocaleString() : '0';
+        document.getElementById('recTotal').textContent = Number(saleRecord.total).toLocaleString();
+        
+        // VAT row handling
+        const vatRow = document.getElementById('recVatRow');
+        const vatVal = document.getElementById('recVat');
+        if (vatRow && vatVal) {
+            if (saleRecord.vat && Number(saleRecord.vat) > 0) {
+                vatVal.textContent = Number(saleRecord.vat).toLocaleString();
+                vatRow.style.display = 'flex';
+            } else {
+                vatRow.style.display = 'none';
+            }
+        }
+
+        // Paid & Due row handling
+        const paidRow = document.getElementById('recPaidRow');
+        const paidVal = document.getElementById('recPaid');
+        const dueRow = document.getElementById('recDueRow');
+        const dueVal = document.getElementById('recDue');
+
+        if (isUnpaid) {
+            if (dueRow && dueVal) {
+                dueVal.textContent = Number(saleRecord.total).toLocaleString();
+                dueRow.style.display = 'flex';
+            }
+            if (paidRow && paidVal) {
+                paidVal.textContent = '0';
+                paidRow.style.display = 'flex';
+            }
+        } else {
+            if (dueRow) dueRow.style.display = 'none';
+            if (paidRow && paidVal) {
+                paidVal.textContent = Number(saleRecord.total).toLocaleString();
+                paidRow.style.display = 'flex';
+            }
+        }
+
         const payMethodMap = {
-            'Cash': settings.language === 'en' ? 'Cash' : 'ক্যাশ',
-            'bKash': settings.language === 'en' ? 'bKash' : 'বিকাশ',
-            'Nagad': settings.language === 'en' ? 'Nagad' : 'নগদ',
-            'Credit': settings.language === 'en' ? 'Credit / Due' : 'বাকিতে'
+            'Cash': isEn ? 'Cash' : 'ক্যাশ',
+            'bKash': isEn ? 'bKash' : 'বিকাশ',
+            'Nagad': isEn ? 'Nagad' : 'নগদ',
+            'Credit': isEn ? 'Credit / Due' : 'বাকিতে'
         };
         document.getElementById('recPayMethod').textContent = payMethodMap[saleRecord.payMethod] || saleRecord.payMethod;
 
         // Watermark Stamp (PAID vs UNPAID)
         const watermarkEl = document.getElementById('recWatermark');
         if (watermarkEl) {
-            const isUnpaid = saleRecord.payMethod === 'Credit';
-            const isEn = settings.language === 'en';
             if (isUnpaid) {
                 watermarkEl.className = 'receipt-watermark unpaid';
                 watermarkEl.textContent = isEn ? 'UNPAID' : 'বকেয়া';
@@ -374,17 +473,23 @@ window.PosEngine = {
         const recItemsTbody = document.getElementById('recItemsTbody');
         recItemsTbody.innerHTML = saleRecord.items.map((i, idx) => `
             <tr>
-                <td style="text-align:center;">${idx + 1}</td>
-                <td>${i.name} ${i.selectedImei ? '<br><small>IMEI:'+i.selectedImei+'</small>' : ''}</td>
-                <td style="text-align:center;">${i.qty}</td>
-                <td style="text-align:right;">${(i.price * i.qty).toLocaleString()}</td>
+                <td style="text-align:center; font-weight:600;">${idx + 1}</td>
+                <td>
+                    <strong style="color:#0f172a; font-size:0.92rem;">${i.name}</strong>
+                    ${i.barcode ? `<div style="color:#64748b; font-family:monospace; font-size:0.75rem; margin-top:1px;"><i class="fa-solid fa-barcode"></i> Barcode: ${i.barcode}</div>` : ''}
+                    ${i.selectedImei ? `<div style="color:#0284c7; font-family:monospace; font-size:0.75rem; margin-top:1px;"><i class="fa-solid fa-mobile-screen"></i> IMEI/SN: ${i.selectedImei}</div>` : ''}
+                    ${i.warranty ? `<div style="color:#0284c7; font-size:0.75rem; font-weight:600; margin-top:1px;"><i class="fa-solid fa-shield-halved"></i> ওয়ারেন্টি: ${i.warranty}</div>` : ''}
+                </td>
+                <td style="text-align:center; font-weight:700;">${i.qty}</td>
+                <td class="a4-unit-price-col" style="text-align:right; font-weight:600;">৳${Number(i.price).toLocaleString()}</td>
+                <td style="text-align:right; font-weight:700; color:#0f172a;">৳${(i.price * i.qty).toLocaleString()}</td>
             </tr>
         `).join('');
 
         // Open Receipt Modal & apply paper size & QR Code
         const modal = document.getElementById('thermalReceiptModal');
         const paperSelect = document.getElementById('receiptModalPaperSelector');
-        const pSize = settings.receiptPaperSize || '80mm';
+        const pSize = settings.receiptPaperSize || 'A4';
         if (paperSelect) paperSelect.value = pSize;
         if (window.App) {
             window.App.changeReceiptPaperSize(pSize);

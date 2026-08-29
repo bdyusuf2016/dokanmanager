@@ -36,154 +36,110 @@ window.InventoryManager = {
         }
     },
 
+    onCustomPropSelectChange(selectElem, customInputId) {
+        const customInput = document.getElementById(customInputId);
+        if (!customInput) return;
+        if (selectElem.value === 'custom') {
+            customInput.style.display = 'block';
+            customInput.focus();
+        } else {
+            customInput.style.display = 'none';
+        }
+    },
+
     renderDynamicProps(category) {
         const container = document.getElementById('dynamicCategoryProps');
         if (!container) return;
 
-        let html = '';
+        const customFieldsMap = DataManager.getCategoryDynamicFields();
+        let catFields = customFieldsMap[category];
 
-        if (category === 'Phones') {
-            html = `
-                <div class="form-group">
-                    <label>ব্র্যান্ড (Brand)</label>
-                    <select id="dynPropBrand" class="form-control">
-                        <option value="Samsung">Samsung</option>
-                        <option value="Xiaomi / Redmi">Xiaomi / Redmi</option>
-                        <option value="Realme">Realme</option>
-                        <option value="iPhone / Apple">iPhone / Apple</option>
-                        <option value="Vivo">Vivo</option>
-                        <option value="Oppo">Oppo</option>
-                        <option value="Tecno / Infinix">Tecno / Infinix</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>র্যাম / রোম ভ্যারিয়েন্ট (RAM/ROM)</label>
-                    <select id="dynPropRamRom" class="form-control">
-                        <option value="4GB / 64GB">4GB / 64GB</option>
-                        <option value="6GB / 128GB" selected>6GB / 128GB</option>
-                        <option value="8GB / 256GB">8GB / 256GB</option>
-                        <option value="12GB / 512GB">12GB / 512GB</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>রং (Color)</label>
-                    <input type="text" id="dynPropColor" class="form-control" placeholder="যেমন: Black, Midnight Blue, Gold">
-                </div>
-                <div class="form-group">
-                    <label>পিস গণনা (Units)</label>
-                    <input type="text" id="dynPropUnit" class="form-control" value="Boxed Handset (১ পিস/বক্স)">
-                </div>
-            `;
-        } else if (category === 'Chargers') {
-            html = `
-                <div class="form-group">
-                    <label>ওয়াট / পাওয়ার (Wattage)</label>
-                    <select id="dynPropWatt" class="form-control">
-                        <option value="18W Fast Charge">18W Fast Charge</option>
-                        <option value="20W PD" selected>20W PD Type-C</option>
-                        <option value="33W SuperVOOC">33W SuperVOOC</option>
-                        <option value="65W GaN Charger">65W GaN Charger</option>
-                        <option value="120W Ultra Fast">120W Ultra Fast</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>পোর্টের ধরন (Port Type)</label>
-                    <select id="dynPropPort" class="form-control">
-                        <option value="Type-C to Type-C">Type-C to Type-C</option>
-                        <option value="Type-C to Lightning">Type-C to Lightning</option>
-                        <option value="USB to Type-C">USB to Type-C</option>
-                        <option value="Micro-USB">Micro-USB</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>ক্যাবল দৈর্ঘ্য (Size / Length)</label>
-                    <input type="text" id="dynPropSize" class="form-control" placeholder="যেমন: 1 Meter / 1.5 Meter" value="1 Meter">
-                </div>
-                <div class="form-group">
-                    <label>রং (Color)</label>
-                    <input type="text" id="dynPropColor" class="form-control" placeholder="যেমন: White, Black, Braided Grey" value="White">
-                </div>
-            `;
-        } else if (category === 'Glass') {
-            html = `
-                <div class="form-group">
-                    <label>ফোন মডেল (Device Model)</label>
-                    <input type="text" id="dynPropModel" class="form-control" placeholder="যেমন: iPhone 15 Pro / Galaxy A15">
-                </div>
-                <div class="form-group">
-                    <label>টাইপ / কোয়ালিটি (Type)</label>
-                    <select id="dynPropType" class="form-control">
-                        <option value="11D Tempered Glass">11D Tempered Glass</option>
-                        <option value="Privacy Matte Glass">Privacy Matte Glass</option>
-                        <option value="21D Curved Glass">21D Curved Glass</option>
-                        <option value="Transparent TPU Cover">Transparent TPU Cover</option>
-                        <option value="Magsafe Leather Case">Magsafe Leather Case</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>রং / শেড (Color)</label>
-                    <input type="text" id="dynPropColor" class="form-control" placeholder="যেমন: Clear, Smoke Black" value="Clear">
-                </div>
-            `;
-        } else if (category === 'Audio') {
-            html = `
-                <div class="form-group">
-                    <label>সংযোগের ধরন (Type)</label>
-                    <select id="dynPropAudioType" class="form-control">
-                        <option value="TWS Wireless Earbuds">TWS Wireless Earbuds</option>
-                        <option value="Bluetooth Neckband">Bluetooth Neckband</option>
-                        <option value="3.5mm Wired Earphone">3.5mm Wired Earphone</option>
-                        <option value="Portable BT Speaker">Portable BT Speaker</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>প্লে-টাইম / ব্যাটারি (Playtime)</label>
-                    <input type="text" id="dynPropPlaytime" class="form-control" placeholder="যেমন: 20 Hours Battery, ANC Enabled">
-                </div>
-                <div class="form-group">
-                    <label>রং (Color)</label>
-                    <input type="text" id="dynPropColor" class="form-control" placeholder="যেমন: Black, White, Navy Blue" value="Black">
-                </div>
-            `;
-        } else if (category === 'Power') {
-            html = `
-                <div class="form-group">
-                    <label>ক্যাপাসিটি (Capacity)</label>
-                    <select id="dynPropCap" class="form-control">
-                        <option value="10,000mAh">10,000mAh</option>
-                        <option value="20,000mAh">20,000mAh</option>
-                        <option value="30,000mAh">30,000mAh</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>আউটপুট ক্ষমতা (Wattage)</label>
-                    <input type="text" id="dynPropPowerOutput" class="form-control" placeholder="যেমন: 20W PD / 22.5W Fast Charge" value="22.5W Fast Charge">
-                </div>
-                <div class="form-group">
-                    <label>রং (Color)</label>
-                    <input type="text" id="dynPropColor" class="form-control" placeholder="যেমন: Black, White" value="Black">
-                </div>
-            `;
-        } else if (category === 'SIM') {
-            html = `
-                <div class="form-group">
-                    <label>টাইপ / ধারণক্ষমতা (Capacity/SIM Type)</label>
-                    <input type="text" id="dynPropSimType" class="form-control" placeholder="যেমন: MicroSD 64GB / GP 4G SIM Card" value="64GB Class 10">
-                </div>
-                <div class="form-group">
-                    <label>গতি / ক্লাস (Speed Class)</label>
-                    <input type="text" id="dynPropSpeed" class="form-control" placeholder="যেমন: 100MB/s UHS-I" value="100MB/s">
-                </div>
-            `;
+        if (!catFields && category) {
+            const categories = DataManager.getCategories();
+            const foundCat = categories.find(c => c.name === category || c.titleBn === category);
+            if (foundCat) {
+                catFields = customFieldsMap[foundCat.name] || customFieldsMap[foundCat.titleBn];
+            }
         }
 
+        if (!catFields || !catFields.length) {
+            const lowerCat = (category || '').toLowerCase();
+            if (lowerCat.includes('phones') || lowerCat.includes('smartphones') || lowerCat.includes('মোবাইল') || lowerCat.includes('ফোন') || lowerCat.includes('handset')) {
+                catFields = [
+                    { id: 'brand', label: 'ব্র্যান্ড (Brand)', type: 'text', placeholder: 'যেমন: Samsung, Xiaomi, Vivo' },
+                    { id: 'ram_rom', label: 'র্যাম ও স্টোরেজ (RAM/ROM)', type: 'text', placeholder: 'যেমন: 8GB/128GB, 4GB/64GB' },
+                    { id: 'color', label: 'কালার (Color)', type: 'text', placeholder: 'যেমন: Black, Blue, Silver' },
+                    { id: 'warranty', label: 'ওয়ারেন্টি (Warranty)', type: 'text', placeholder: 'যেমন: 1 Year Official' }
+                ];
+            } else if (lowerCat.includes('chargers') || lowerCat.includes('cables') || lowerCat.includes('চার্জার') || lowerCat.includes('কেবল')) {
+                catFields = [
+                    { id: 'brand', label: 'ব্র্যান্ড (Brand)', type: 'text', placeholder: 'যেমন: Anker, Remax, Baseus' },
+                    { id: 'wattage', label: 'ওয়াট / স্পেসিফিকেশন (Wattage)', type: 'text', placeholder: 'যেমন: 20W, 65W, Fast Charging' },
+                    { id: 'warranty', label: 'ওয়ারেন্টি (Warranty)', type: 'text', placeholder: 'যেমন: 6 Months' }
+                ];
+            } else if (lowerCat.includes('notebooks') || lowerCat.includes('books') || lowerCat.includes('pens') || lowerCat.includes('বই') || lowerCat.includes('স্টেশনারি')) {
+                catFields = [
+                    { id: 'brand', label: 'পাবলিকেশন / ব্র্যান্ড (Publisher/Brand)', type: 'text', placeholder: 'যেমন: Matador, Lira, অক্ষরপত্র' },
+                    { id: 'pages', label: 'পৃষ্ঠা সংখ্যা / টাইপ (Pages/Type)', type: 'text', placeholder: 'যেমন: 120 Pages, Hard Cover, A4' }
+                ];
+            } else if (lowerCat.includes('tv') || lowerCat.includes('refrigerator') || lowerCat.includes('ac') || lowerCat.includes('washing') || lowerCat.includes('appliances') || lowerCat.includes('ইলেকট্রনিক্স') || lowerCat.includes('ফ্রিজ') || lowerCat.includes('এসি') || lowerCat.includes('ওভেন')) {
+                catFields = [
+                    { id: 'brand', label: 'ব্র্যান্ড (Brand)', type: 'text', placeholder: 'যেমন: Walton, Singer, Samsung, LG, Haier' },
+                    { id: 'model_no', label: 'মডেল নম্বর (Model No)', type: 'text', placeholder: 'जैसे/যেমন: WFC-3D8-GDEL, AR18CY5' },
+                    { id: 'serial_no', label: 'সিরিয়াল নম্বর (Serial No / S/N)', type: 'text', placeholder: 'যেমন: SN-88992026-X' },
+                    { id: 'capacity_size', label: 'ক্যাপাসিটি / সাইজ (Capacity/Size)', type: 'text', placeholder: 'যেমন: 1.5 Ton, 43 Inch, 380 Liters' },
+                    { id: 'warranty_comp', label: 'কম্প্রেসর / মোটর ওয়ারেন্টি', type: 'text', placeholder: 'যেমন: 10 Years Compressor Warranty' },
+                    { id: 'energy_rating', label: 'স্টার রেটিং / ইনভার্টার (Energy)', type: 'text', placeholder: 'যেমন: 5 Star Inverter' }
+                ];
+            } else if (lowerCat.includes('grocery') || lowerCat.includes('spices') || lowerCat.includes('গ্রোসারি') || lowerCat.includes('মসলা') || lowerCat.includes('খাদ্য')) {
+                catFields = [
+                    { id: 'weight', label: 'ওজন / পরিমাণ (Weight/Vol)', type: 'text', placeholder: 'যেমন: 500g, 1kg, 5kg, 1L' },
+                    { id: 'expiry', label: 'মেয়াদের তারিখ (Expiry Date)', type: 'date', placeholder: '' }
+                ];
+            } else {
+                catFields = [
+                    { id: 'brand', label: 'ব্র্যান্ড / ব্র্যান্ড নাম (Brand)', type: 'text', placeholder: 'যেমন: Brand Name' },
+                    { id: 'variant', label: 'ভ্যারিয়েন্ট / সাইজ (Variant/Size)', type: 'text', placeholder: 'যেমন: Standard, Large, Red' }
+                ];
+            }
+        }
+
+        let html = catFields.map(f => `
+            <div class="form-group">
+                <label>${f.label}</label>
+                <input type="${f.type || 'text'}" id="dynField_${f.id}" class="form-control dyn-custom-field" data-label="${f.label}" placeholder="${f.placeholder || ''}">
+            </div>
+        `).join('');
+
+        html += `
+            <div class="form-group" style="grid-column: span 2;">
+                <label style="color:var(--accent-color); font-size:0.82rem;"><i class="fa-solid fa-pen-to-square"></i> অতিরিক্ত কাস্টম স্পেসিফিকেশন / নোট (Optional Custom Note)</label>
+                <input type="text" id="dynPropCustomNote" class="form-control form-control-sm" placeholder="যেমন: MFi Certified | 2 Years Warranty | Premium Quality">
+            </div>
+        `;
+
         container.innerHTML = html;
+    },
+
+    openAddProductModal() {
+        const modalCatSelect = document.getElementById('newProdCat');
+        if (modalCatSelect) {
+            const categories = DataManager.getCategories();
+            if (categories.length) {
+                modalCatSelect.innerHTML = categories.map(c => `<option value="${c.name}">📂 ${c.titleBn || c.name}</option>`).join('');
+            }
+            const cat = modalCatSelect.value || (categories[0] ? categories[0].name : 'Chargers');
+            this.renderDynamicProps(cat);
+        }
+        const modal = document.getElementById('addProductModal');
+        if (modal) modal.classList.add('active');
     },
 
     renderInventoryTable() {
         const tbody = document.getElementById('inventoryTbody');
         if (!tbody) return;
 
+        const activeModule = DataManager.getActiveBusinessModule();
         const products = DataManager.getProducts();
 
         const search = document.getElementById('invSearchInput')?.value.toLowerCase().trim() || '';
@@ -191,10 +147,12 @@ window.InventoryManager = {
         const stockStatus = document.getElementById('invStockStatusSelect')?.value || 'all';
 
         const filtered = products.filter(p => {
+            const pMod = p.module || (['Pens', 'Notebooks', 'Books', 'Paper', 'Art', 'Office'].includes(p.category) ? 'stationery' : (['Staples', 'Snacks', 'Beverages', 'Toiletries', 'Spices', 'Dairy'].includes(p.category) ? 'grocery' : 'telecom'));
+            const matchModule = (activeModule === 'hybrid' || pMod === activeModule);
             const matchSearch = !search || p.name.toLowerCase().includes(search) || p.barcode.includes(search) || (p.imei && p.imei.some(i => i.includes(search)));
             const matchCat = cat === 'all' || p.category === cat;
             const matchStock = stockStatus === 'all' || (stockStatus === 'low' ? p.stock <= 5 : p.stock > 5);
-            return matchSearch && matchCat && matchStock;
+            return matchModule && matchSearch && matchCat && matchStock;
         });
 
         const settings = DataManager.getSettings();
@@ -219,6 +177,7 @@ window.InventoryManager = {
                 <td>
                     <strong>${p.name}</strong>
                     ${p.propsText ? `<br><small style="color:var(--text-secondary);"><i class="fa-solid fa-tags" style="font-size:0.75rem;"></i> ${p.propsText}</small>` : ''}
+                    ${p.warranty ? `<br><small style="color:#0284c7; font-weight:600;"><i class="fa-solid fa-shield-halved"></i> ওয়ারেন্টি: ${p.warranty}</small>` : ''}
                 </td>
                 <td><span class="badge badge-telecom">${p.category}</span></td>
                 <td>৳${p.buyPrice}</td>
@@ -230,6 +189,9 @@ window.InventoryManager = {
                     ${p.imei && p.imei.length > 0 ? `<small style="color:var(--accent-cyan);">${p.imei.length} ${isEn ? 'IMEIs In Stock' : 'টি IMEI মজুদ'}</small>` : '<span style="color:var(--text-muted);">-</span>'}
                 </td>
                 <td>
+                    <button class="btn btn-outline btn-xs" onclick="InventoryManager.editProduct('${p.id}')" title="${isEn ? 'Edit Product & Stock' : 'পণ্য ও স্টক সম্পাদনা'}" style="margin-right: 4px; color: var(--accent-cyan); border-color: rgba(6,182,212,0.4);">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
                     <button class="btn btn-outline btn-xs" onclick="InventoryManager.adjustStock('${p.id}', 1)" title="স্টক ১ বাড়ান">+</button>
                     <button class="btn btn-outline btn-xs" onclick="InventoryManager.adjustStock('${p.id}', -1)" title="স্টক ১ কমান">-</button>
                     <button class="btn-text-danger" onclick="InventoryManager.deleteProduct('${p.id}')" style="margin-left: 4px;"><i class="fa-solid fa-trash"></i></button>
@@ -249,37 +211,41 @@ window.InventoryManager = {
 
         // Extract Dynamic Properties
         let propParts = [];
-        const brand = document.getElementById('dynPropBrand')?.value;
-        const ramRom = document.getElementById('dynPropRamRom')?.value;
-        const color = document.getElementById('dynPropColor')?.value;
-        const watt = document.getElementById('dynPropWatt')?.value;
-        const port = document.getElementById('dynPropPort')?.value;
-        const size = document.getElementById('dynPropSize')?.value;
-        const type = document.getElementById('dynPropType')?.value || document.getElementById('dynPropAudioType')?.value;
-        const cap = document.getElementById('dynPropCap')?.value;
-
-        if (brand) propParts.push(brand);
-        if (ramRom) propParts.push(ramRom);
-        if (watt) propParts.push(watt);
-        if (port) propParts.push(port);
-        if (type) propParts.push(type);
-        if (cap) propParts.push(cap);
-        if (size) propParts.push(size);
-        if (color) propParts.push(`Color: ${color}`);
+        const dynFields = document.querySelectorAll('.dyn-custom-field');
+        dynFields.forEach(f => {
+            const val = f.value.trim();
+            const label = f.getAttribute('data-label') || '';
+            if (val) {
+                const cleanLabel = label.split('(')[0].trim();
+                propParts.push(`${cleanLabel}: ${val}`);
+            }
+        });
+        const customNote = document.getElementById('dynPropCustomNote')?.value?.trim();
+        if (customNote) propParts.push(customNote);
 
         const propsText = propParts.join(' | ');
 
-        const barcode = barcodeInput || ('88' + Math.floor(10000000 + Math.random() * 90000000));
-        const imeiArray = imeiInput ? imeiInput.split(',').map(s => s.trim()).filter(Boolean) : [];
-
         const existingProducts = DataManager.getProducts();
-        if (barcodeInput && existingProducts.some(p => p.barcode === barcodeInput)) {
-            alert('এই বারকোডটি দিয়ে ইতোমধ্যে একটি প্রোডাক্ট ইনভেন্টরিতে বিদ্যমান রয়েছে!');
-            return;
+        let barcode = barcodeInput;
+        if (barcode) {
+            if (existingProducts.some(p => p.barcode === barcode)) {
+                alert(`⚠️ সতর্কতা! এই বারকোডটি (${barcode}) ইতোমধ্যে ইনভেন্টরির অন্য প্রোডাক্টে ব্যবহৃত হচ্ছে। প্রতিটি প্রোডাক্টের জন্য ইউনিক বারকোড থাকা আবশ্যক।`);
+                return;
+            }
+        } else {
+            // Generate guaranteed Unique EAN-12 Barcode
+            do {
+                barcode = '880' + Math.floor(100000000 + Math.random() * 900000000);
+            } while (existingProducts.some(p => p.barcode === barcode));
         }
 
+        const imeiArray = imeiInput ? imeiInput.split(',').map(s => s.trim()).filter(Boolean) : [];
+        const warranty = document.getElementById('newProdWarranty')?.value.trim() || '';
+
+        const activeModule = DataManager.getActiveBusinessModule();
         const newProd = {
             id: 'PROD-' + Math.floor(100 + Math.random() * 900),
+            module: activeModule,
             name: name,
             category: category,
             buyPrice: buyPrice,
@@ -287,6 +253,7 @@ window.InventoryManager = {
             stock: stock,
             barcode: barcode,
             imei: imeiArray,
+            warranty: warranty,
             propsText: propsText
         };
 
@@ -328,6 +295,100 @@ window.InventoryManager = {
         if (window.App) window.App.refreshDashboard();
     },
 
+    editProduct(productId) {
+        const products = DataManager.getProducts();
+        const prod = products.find(p => p.id === productId);
+        if (!prod) {
+            alert('প্রোডাক্টটি খুঁজে পাওয়া যায়নি!');
+            return;
+        }
+
+        // Populate categories in edit modal
+        const catSelect = document.getElementById('editProdCat');
+        if (catSelect) {
+            const categories = DataManager.getCategories();
+            catSelect.innerHTML = categories.map(c => `
+                <option value="${c.name || c.id}">${c.titleBn || c.name}</option>
+            `).join('');
+            catSelect.value = prod.category;
+        }
+
+        document.getElementById('editProdId').value = prod.id;
+        document.getElementById('editProdName').value = prod.name || '';
+        document.getElementById('editProdBarcode').value = prod.barcode || '';
+        document.getElementById('editProdBuy').value = prod.buyPrice || 0;
+        document.getElementById('editProdSell').value = prod.sellPrice || 0;
+        document.getElementById('editProdStock').value = prod.stock || 0;
+        document.getElementById('editProdWarranty').value = prod.warranty || '';
+        document.getElementById('editProdPropsText').value = prod.propsText || '';
+        document.getElementById('editProdImei').value = (prod.imei && Array.isArray(prod.imei)) ? prod.imei.join(', ') : '';
+
+        const modal = document.getElementById('editProductModal');
+        if (modal) modal.classList.add('active');
+    },
+
+    saveEditedProduct() {
+        const id = document.getElementById('editProdId').value;
+        const name = document.getElementById('editProdName').value.trim();
+        const category = document.getElementById('editProdCat').value;
+        const barcode = document.getElementById('editProdBarcode').value.trim();
+        const buyPrice = parseFloat(document.getElementById('editProdBuy').value) || 0;
+        const sellPrice = parseFloat(document.getElementById('editProdSell').value) || 0;
+        const stock = parseInt(document.getElementById('editProdStock').value) || 0;
+        const propsText = document.getElementById('editProdPropsText').value.trim();
+        const imeiInput = document.getElementById('editProdImei').value.trim();
+
+        if (!name) {
+            alert('প্রোডাক্টের নাম প্রদান করুন!');
+            return;
+        }
+
+        const products = DataManager.getProducts();
+        const prodIndex = products.findIndex(p => p.id === id);
+        if (prodIndex === -1) {
+            alert('প্রোডাক্ট পাওয়া যায়নি!');
+            return;
+        }
+
+        // Check barcode collision with other products
+        if (barcode && products.some(p => p.id !== id && p.barcode === barcode)) {
+            alert(`⚠️ সতর্কতা! এই বারকোডটি (${barcode}) অন্য প্রোডাক্টে ব্যবহৃত হচ্ছে। ইউনিক বারকোড দিন।`);
+            return;
+        }
+
+        const imeiArray = imeiInput ? imeiInput.split(',').map(s => s.trim()).filter(Boolean) : [];
+        const warranty = document.getElementById('editProdWarranty')?.value.trim() || '';
+
+        products[prodIndex] = {
+            ...products[prodIndex],
+            name,
+            category,
+            barcode,
+            buyPrice,
+            sellPrice,
+            stock,
+            warranty,
+            propsText,
+            imei: imeiArray
+        };
+
+        DataManager.saveProducts(products, products[prodIndex]);
+
+        const modal = document.getElementById('editProductModal');
+        if (modal) modal.classList.remove('active');
+
+        this.renderInventoryTable();
+        if (window.PosEngine) window.PosEngine.renderCatalog();
+        if (window.App) {
+            window.App.refreshDashboard();
+            if (typeof window.App.showToast === 'function') {
+                window.App.showToast('✅ প্রোডাক্ট ও স্টক তথ্য সফলভাবে আপডেট করা হয়েছে!');
+            } else {
+                alert('✅ প্রোডাক্ট ও স্টক তথ্য সফলভাবে আপডেট করা হয়েছে!');
+            }
+        }
+    },
+
     openBarcodeModal(productId) {
         const products = DataManager.getProducts();
         const prod = products.find(p => p.id === productId);
@@ -367,6 +428,26 @@ window.InventoryManager = {
         checkboxes.forEach(cb => cb.checked = checked);
     },
 
+    openStickerHubTab() {
+        const products = DataManager.getProducts();
+        if (!this.batchStickerItems || this.batchStickerItems.length === 0) {
+            if (products.length > 0) {
+                this.batchStickerItems = products.slice(0, 3).map(p => ({
+                    id: p.id,
+                    qty: Math.max(1, p.stock)
+                }));
+            } else {
+                this.batchStickerItems = [];
+            }
+        }
+
+        this.populateBatchProductDropdown('hubAddProdSelect');
+        this.populateBatchProductDropdown('batchAddProdSelect');
+        this.loadSavedStickerPageSettings();
+        this.renderBatchItemsTable();
+        this.renderBatchPreview();
+    },
+
     openBatchBarcodeModal() {
         const products = DataManager.getProducts();
         if (products.length === 0) {
@@ -392,7 +473,7 @@ window.InventoryManager = {
             };
         }).filter(item => item.id);
 
-        this.populateBatchProductDropdown();
+        this.populateBatchProductDropdown('batchAddProdSelect');
         this.loadSavedStickerPageSettings();
         this.renderBatchItemsTable();
         this.renderBatchPreview();
@@ -401,16 +482,19 @@ window.InventoryManager = {
         if (modal) modal.classList.add('active');
     },
 
-    populateBatchProductDropdown() {
-        const select = document.getElementById('batchAddProdSelect');
-        if (!select) return;
-
+    populateBatchProductDropdown(targetSelectId) {
+        const selectIds = targetSelectId ? [targetSelectId] : ['batchAddProdSelect', 'hubAddProdSelect'];
         const products = DataManager.getProducts();
-        select.innerHTML = products.map(p => `<option value="${p.id}">${p.name} (${p.barcode}) - Stock: ${p.stock}</option>`).join('');
+        const optionsHtml = products.map(p => `<option value="${p.id}">${p.name} (${p.barcode}) - Stock: ${p.stock}</option>`).join('');
+
+        selectIds.forEach(id => {
+            const select = document.getElementById(id);
+            if (select) select.innerHTML = optionsHtml;
+        });
     },
 
-    addBatchProductFromSelect() {
-        const select = document.getElementById('batchAddProdSelect');
+    addBatchProductFromSelect(selectId = 'batchAddProdSelect') {
+        const select = document.getElementById(selectId) || document.getElementById('batchAddProdSelect') || document.getElementById('hubAddProdSelect');
         if (!select || !select.value) return;
 
         const prodId = select.value;
@@ -445,9 +529,9 @@ window.InventoryManager = {
     },
 
     renderBatchItemsTable() {
-        const tbody = document.getElementById('batchItemsTbody');
-        const badge = document.getElementById('batchTotalCountBadge');
-        if (!tbody) return;
+        const tbodies = [document.getElementById('batchItemsTbody'), document.getElementById('hubItemsTbody')].filter(Boolean);
+        const badges = [document.getElementById('batchTotalCountBadge'), document.getElementById('hubTotalCountBadge')].filter(Boolean);
+        if (tbodies.length === 0) return;
 
         const products = DataManager.getProducts();
         const settings = DataManager.getSettings();
@@ -456,12 +540,13 @@ window.InventoryManager = {
         let totalCopies = 0;
 
         if (this.batchStickerItems.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="padding:1rem; color:var(--text-muted);">${isEn ? 'No products in batch print list!' : 'প্রিন্টিং লিস্ট খালি! উপরের ড্রপডাউন থেকে প্রোডাক্ট যোগ করুন।'}</td></tr>`;
-            if (badge) badge.textContent = '0';
+            const emptyHtml = `<tr><td colspan="6" class="text-center" style="padding:1rem; color:var(--text-muted);">${isEn ? 'No products in batch print list!' : 'প্রিন্টিং লিস্ট খালি! উপরের ড্রপডাউন থেকে প্রোডাক্ট যোগ করুন।'}</td></tr>`;
+            tbodies.forEach(tb => tb.innerHTML = emptyHtml);
+            badges.forEach(b => b.textContent = '0');
             return;
         }
 
-        tbody.innerHTML = this.batchStickerItems.map(item => {
+        const rowsHtml = this.batchStickerItems.map(item => {
             const p = products.find(prod => prod.id === item.id);
             if (!p) return '';
             totalCopies += item.qty;
@@ -473,7 +558,7 @@ window.InventoryManager = {
                     <td>৳${p.sellPrice}</td>
                     <td><span class="badge badge-telecom">${p.stock} Pcs</span></td>
                     <td>
-                        <input type="number" min="1" max="500" class="form-control form-control-sm" style="width:80px; text-align:center;" value="${item.qty}" onchange="InventoryManager.updateBatchQty('${p.id}', this.value)">
+                        <input type="number" min="1" max="500" class="form-control form-control-sm" style="width:75px; text-align:center;" value="${item.qty}" onchange="InventoryManager.updateBatchQty('${p.id}', this.value)">
                     </td>
                     <td class="text-center">
                         <button class="btn-text-danger" onclick="InventoryManager.removeBatchProduct('${p.id}')" title="লিস্ট থেকে মুছুন"><i class="fa-solid fa-trash"></i></button>
@@ -482,13 +567,14 @@ window.InventoryManager = {
             `;
         }).join('');
 
-        if (badge) badge.textContent = totalCopies;
+        tbodies.forEach(tb => tb.innerHTML = rowsHtml);
+        badges.forEach(b => b.textContent = totalCopies);
     },
 
     /* Page & Printer Customization Methods */
-    onPaperFormatChange() {
-        const formatSelect = document.getElementById('batchPaperFormat');
-        const customPanel = document.getElementById('stickerCustomPanel');
+    onPaperFormatChange(source = '') {
+        const formatId = source === 'hub' ? 'hubPaperFormat' : 'batchPaperFormat';
+        const formatSelect = document.getElementById(formatId) || document.getElementById('batchPaperFormat') || document.getElementById('hubPaperFormat');
         if (!formatSelect) return;
 
         const val = formatSelect.value;
@@ -501,17 +587,19 @@ window.InventoryManager = {
             'a4-24': { width: 70, height: 36, margin: 2, cols: 2, fontSize: 'normal', barcodePx: 40 }
         };
 
-        if (val === 'custom') {
-            if (customPanel) customPanel.style.display = 'block';
-        } else if (presets[val]) {
+        if (presets[val]) {
             const p = presets[val];
-            if (document.getElementById('stickerWidthMm')) document.getElementById('stickerWidthMm').value = p.width;
-            if (document.getElementById('stickerHeightMm')) document.getElementById('stickerHeightMm').value = p.height;
-            if (document.getElementById('stickerMarginMm')) document.getElementById('stickerMarginMm').value = p.margin;
-            if (document.getElementById('stickerColsCount')) document.getElementById('stickerColsCount').value = p.cols;
-            if (document.getElementById('stickerFontSize')) document.getElementById('stickerFontSize').value = p.fontSize;
-            if (document.getElementById('stickerBarcodePx')) document.getElementById('stickerBarcodePx').value = p.barcodePx;
+            ['stickerWidthMm', 'hubStickerWidthMm'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = p.width; });
+            ['stickerHeightMm', 'hubStickerHeightMm'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = p.height; });
+            ['stickerMarginMm', 'hubStickerMarginMm'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = p.margin; });
+            ['stickerColsCount', 'hubStickerColsCount'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = p.cols; });
+            ['stickerFontSize', 'hubStickerFontSize'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = p.fontSize; });
+            ['stickerBarcodePx', 'hubStickerBarcodePx'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = p.barcodePx; });
         }
+
+        ['batchPaperFormat', 'hubPaperFormat'].forEach(id => {
+            if (document.getElementById(id)) document.getElementById(id).value = val;
+        });
 
         this.saveStickerPageSettings();
         this.renderBatchPreview();
@@ -528,23 +616,46 @@ window.InventoryManager = {
         }
     },
 
-    updateCustomStickerSettings() {
+    updateCustomStickerSettings(source = '') {
+        ['batchPaperFormat', 'hubPaperFormat'].forEach(id => {
+            const sel = document.getElementById(id);
+            if (sel && sel.value !== 'custom') sel.value = 'custom';
+        });
         this.saveStickerPageSettings();
         this.renderBatchPreview();
     },
 
     getStickerPageSettings() {
+        const getVal = (id1, id2, fallback) => {
+            const e1 = document.getElementById(id1);
+            if (e1 && e1.offsetParent !== null) return e1.value;
+            const e2 = document.getElementById(id2);
+            if (e2 && e2.offsetParent !== null) return e2.value;
+            return e1?.value || e2?.value || fallback;
+        };
+
+        const getCheck = (id1, id2) => {
+            const e1 = document.getElementById(id1);
+            if (e1 && e1.offsetParent !== null) return e1.checked;
+            const e2 = document.getElementById(id2);
+            if (e2 && e2.offsetParent !== null) return e2.checked;
+            return (e1?.checked !== false) && (e2?.checked !== false);
+        };
+
         return {
-            format: document.getElementById('batchPaperFormat')?.value || 'roll-50x25',
-            width: parseFloat(document.getElementById('stickerWidthMm')?.value) || 50,
-            height: parseFloat(document.getElementById('stickerHeightMm')?.value) || 25,
-            margin: parseFloat(document.getElementById('stickerMarginMm')?.value) || 1,
-            cols: parseInt(document.getElementById('stickerColsCount')?.value) || 1,
-            fontSize: document.getElementById('stickerFontSize')?.value || 'normal',
-            barcodePx: parseInt(document.getElementById('stickerBarcodePx')?.value) || 35,
-            showShop: document.getElementById('batchShowShopName')?.checked !== false,
-            showPrice: document.getElementById('batchShowPrice')?.checked !== false,
-            showCode: document.getElementById('batchShowCode')?.checked !== false
+            format: getVal('hubPaperFormat', 'batchPaperFormat', 'roll-50x25'),
+            width: parseFloat(getVal('hubStickerWidthMm', 'stickerWidthMm', '50')) || 50,
+            height: parseFloat(getVal('hubStickerHeightMm', 'stickerHeightMm', '25')) || 25,
+            margin: parseFloat(getVal('hubStickerMarginMm', 'stickerMarginMm', '1')) || 1,
+            cols: parseInt(getVal('hubStickerColsCount', 'stickerColsCount', '1')) || 1,
+            fontSize: getVal('hubStickerFontSize', 'stickerFontSize', 'normal'),
+            codeType: getVal('hubStickerCodeType', 'stickerCodeType', 'barcode'),
+            barcodePx: parseInt(getVal('hubStickerBarcodePx', 'stickerBarcodePx', '35')) || 35,
+            borderStyle: getVal('hubStickerBorderStyle', 'stickerBorderStyle', 'dashed'),
+            pricePrefix: getVal('hubStickerPricePrefix', 'stickerPricePrefix', 'মূল্য: ৳'),
+            showShop: getCheck('hubShowShopName', 'batchShowShopName'),
+            showPrice: getCheck('hubShowPrice', 'batchShowPrice'),
+            showCode: getCheck('hubShowCode', 'batchShowCode')
         };
     },
 
@@ -558,16 +669,19 @@ window.InventoryManager = {
             const saved = localStorage.getItem('dokan_sticker_settings_v2');
             if (!saved) return;
             const cfg = JSON.parse(saved);
-            if (document.getElementById('batchPaperFormat')) document.getElementById('batchPaperFormat').value = cfg.format || 'roll-50x25';
-            if (document.getElementById('stickerWidthMm')) document.getElementById('stickerWidthMm').value = cfg.width || 50;
-            if (document.getElementById('stickerHeightMm')) document.getElementById('stickerHeightMm').value = cfg.height || 25;
-            if (document.getElementById('stickerMarginMm')) document.getElementById('stickerMarginMm').value = cfg.margin || 1;
-            if (document.getElementById('stickerColsCount')) document.getElementById('stickerColsCount').value = cfg.cols || 1;
-            if (document.getElementById('stickerFontSize')) document.getElementById('stickerFontSize').value = cfg.fontSize || 'normal';
-            if (document.getElementById('stickerBarcodePx')) document.getElementById('stickerBarcodePx').value = cfg.barcodePx || 35;
-            if (document.getElementById('batchShowShopName')) document.getElementById('batchShowShopName').checked = cfg.showShop !== false;
-            if (document.getElementById('batchShowPrice')) document.getElementById('batchShowPrice').checked = cfg.showPrice !== false;
-            if (document.getElementById('batchShowCode')) document.getElementById('batchShowCode').checked = cfg.showCode !== false;
+            ['batchPaperFormat', 'hubPaperFormat'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = cfg.format || 'roll-50x25'; });
+            ['stickerWidthMm', 'hubStickerWidthMm'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = cfg.width || 50; });
+            ['stickerHeightMm', 'hubStickerHeightMm'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = cfg.height || 25; });
+            ['stickerMarginMm', 'hubStickerMarginMm'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = cfg.margin || 1; });
+            ['stickerColsCount', 'hubStickerColsCount'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = cfg.cols || 1; });
+            ['stickerFontSize', 'hubStickerFontSize'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = cfg.fontSize || 'normal'; });
+            ['stickerCodeType', 'hubStickerCodeType'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = cfg.codeType || 'barcode'; });
+            ['stickerBarcodePx', 'hubStickerBarcodePx'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = cfg.barcodePx || 35; });
+            ['stickerBorderStyle', 'hubStickerBorderStyle'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = cfg.borderStyle || 'dashed'; });
+            ['stickerPricePrefix', 'hubStickerPricePrefix'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = cfg.pricePrefix ?? 'মূল্য: ৳'; });
+            ['batchShowShopName', 'hubShowShopName'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).checked = cfg.showShop !== false; });
+            ['batchShowPrice', 'hubShowPrice'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).checked = cfg.showPrice !== false; });
+            ['batchShowCode', 'hubShowCode'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).checked = cfg.showCode !== false; });
             if (cfg.format === 'custom') {
                 const customPanel = document.getElementById('stickerCustomPanel');
                 if (customPanel) customPanel.style.display = 'block';
@@ -578,22 +692,39 @@ window.InventoryManager = {
     },
 
     renderBatchPreview() {
-        const container = document.getElementById('batchBarcodePreviewContainer');
-        if (!container) return;
+        const containers = [document.getElementById('batchBarcodePreviewContainer'), document.getElementById('hubBarcodePreviewContainer')].filter(Boolean);
+        if (containers.length === 0) return;
 
         const cfg = this.getStickerPageSettings();
         const settings = DataManager.getSettings();
         const shopName = settings.shopName || 'লাকী টেলিকম';
 
-        // Apply grid format CSS columns
-        container.className = `batch-preview-grid format-${cfg.format}`;
-        container.style.gridTemplateColumns = `repeat(${cfg.cols}, 1fr)`;
+        // Calculate live preview pixel scale (1mm ~ 3.5px for UI preview display)
+        const previewHeightPx = Math.max(45, Math.round(cfg.height * 3.5));
+        const previewGapPx = Math.max(4, Math.round(cfg.margin * 2.5));
+        const paddingPx = Math.max(2, Math.round(cfg.margin * 1.5));
+
+        // Border CSS mapping
+        const borderMap = {
+            dashed: '1px dashed #cccccc',
+            solid: '1px solid #999999',
+            none: 'none'
+        };
+        const borderCss = borderMap[cfg.borderStyle] || borderMap.dashed;
+
+        // Apply dynamic grid columns and gap directly to preview container
+        containers.forEach(container => {
+            container.className = `batch-preview-grid format-${cfg.format}`;
+            container.style.display = 'grid';
+            container.style.setProperty('grid-template-columns', `repeat(${cfg.cols}, minmax(0, 1fr))`, 'important');
+            container.style.setProperty('gap', `${previewGapPx}px`, 'important');
+        });
 
         // Font scaling font-sizes
         const fontScaleMap = {
-            small: { shop: '0.65rem', name: '0.75rem', price: '0.7rem', code: '0.65rem' },
+            small: { shop: '0.62rem', name: '0.72rem', price: '0.68rem', code: '0.62rem' },
             normal: { shop: '0.75rem', name: '0.85rem', price: '0.8rem', code: '0.75rem' },
-            large: { shop: '0.85rem', name: '0.95rem', price: '0.9rem', code: '0.85rem' }
+            large: { shop: '0.88rem', name: '0.98rem', price: '0.92rem', code: '0.88rem' }
         };
         const fontStyles = fontScaleMap[cfg.fontSize] || fontScaleMap.normal;
 
@@ -605,13 +736,15 @@ window.InventoryManager = {
             if (!p) return;
 
             for (let i = 0; i < item.qty; i++) {
-                const svgId = `batchSvg_${p.id}_${i}`;
+                const codeElemId = `batchCodeElem_${p.id}_${i}`;
+                const codeTag = cfg.codeType === 'qrcode' ? `<canvas id="${codeElemId}" class="sticker-barcode-svg" style="max-width:100%; height:${cfg.barcodePx}px; display:block; margin:2px auto;"></canvas>` : `<svg id="${codeElemId}" class="sticker-barcode-svg" style="max-width:100%; height:${cfg.barcodePx}px; display:block; margin:2px auto;"></svg>`;
+
                 previewHtml += `
-                    <div class="single-sticker-card format-${cfg.format}" style="min-height:${cfg.height * 3.5}px; padding:6px; border:1px dashed #cccccc; border-radius:4px; text-align:center; background:#fff; color:#000;">
-                        ${cfg.showShop ? `<div class="sticker-shop-title" style="font-size:${fontStyles.shop}; font-weight:700; color:#333; margin-bottom:2px;">${shopName}</div>` : ''}
+                    <div class="single-sticker-card format-${cfg.format}" style="width:100%; min-height:${previewHeightPx}px; padding:${paddingPx}px; border:${borderCss}; border-radius:4px; text-align:center; background:#ffffff; color:#111111; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                        ${cfg.showShop ? `<div class="sticker-shop-title" style="font-size:${fontStyles.shop}; font-weight:700; color:#333333; margin-bottom:2px;">${shopName}</div>` : ''}
                         <div class="sticker-prod-title" style="font-size:${fontStyles.name}; font-weight:600; line-height:1.1; margin-bottom:2px;">${p.name}</div>
-                        ${cfg.showPrice ? `<div class="sticker-price" style="font-size:${fontStyles.price}; font-weight:600; color:#000; margin-bottom:2px;">মূল্য: ৳<strong>${p.sellPrice}</strong></div>` : ''}
-                        <svg id="${svgId}" class="sticker-barcode-svg" style="max-width:100%; height:auto; display:block; margin:2px auto;"></svg>
+                        ${cfg.showPrice ? `<div class="sticker-price" style="font-size:${fontStyles.price}; font-weight:600; color:#000000; margin-bottom:2px;">${cfg.pricePrefix} <strong>${p.sellPrice}</strong></div>` : ''}
+                        ${codeTag}
                         ${cfg.showCode ? `<div class="sticker-barcode-num" style="font-size:${fontStyles.code}; font-family:monospace; font-weight:600;">${p.barcode}</div>` : ''}
                     </div>
                 `;
@@ -619,34 +752,47 @@ window.InventoryManager = {
         });
 
         if (previewHtml === '') {
-            container.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 2rem; color:var(--text-muted);">প্রিভিউ করার মতো কোনো প্রোডাক্ট নির্বাচিত নেই।</div>`;
+            const emptyMsg = `<div style="grid-column: 1/-1; text-align:center; padding: 2rem; color:var(--text-muted);">প্রিভিউ করার মতো কোনো প্রোডাক্ট নির্বাচিত নেই।</div>`;
+            containers.forEach(c => c.innerHTML = emptyMsg);
             return;
         }
 
-        container.innerHTML = previewHtml;
+        containers.forEach(c => c.innerHTML = previewHtml);
 
-        // Render Barcodes via JsBarcode
-        if (typeof JsBarcode === 'function') {
-            this.batchStickerItems.forEach(item => {
-                const p = products.find(prod => prod.id === item.id);
-                if (!p) return;
+        // Render Barcodes or QR Codes
+        this.batchStickerItems.forEach(item => {
+            const p = products.find(prod => prod.id === item.id);
+            if (!p) return;
 
-                for (let i = 0; i < item.qty; i++) {
-                    const svgId = `batchSvg_${p.id}_${i}`;
-                    try {
-                        JsBarcode(`#${svgId}`, p.barcode, {
-                            format: "CODE128",
-                            width: 1.4,
-                            height: cfg.barcodePx,
-                            displayValue: false,
-                            margin: 2
-                        });
-                    } catch (err) {
-                        console.warn('JsBarcode batch error:', err);
+            for (let i = 0; i < item.qty; i++) {
+                const codeElemId = `batchCodeElem_${p.id}_${i}`;
+                const elems = document.querySelectorAll(`#${codeElemId}`);
+                elems.forEach(elem => {
+                    if (cfg.codeType === 'qrcode' && typeof QRCode === 'function' && QRCode.toCanvas) {
+                        try {
+                            QRCode.toCanvas(elem, p.barcode, {
+                                width: Math.max(45, Math.round(cfg.barcodePx * 1.4)),
+                                margin: 1
+                            }, err => { if (err) console.warn('QR error:', err); });
+                        } catch (err) {
+                            console.warn('QR code render error:', err);
+                        }
+                    } else if (typeof JsBarcode === 'function') {
+                        try {
+                            JsBarcode(elem, p.barcode, {
+                                format: "CODE128",
+                                width: 1.4,
+                                height: cfg.barcodePx,
+                                displayValue: false,
+                                margin: 2
+                            });
+                        } catch (err) {
+                            console.warn('JsBarcode batch error:', err);
+                        }
                     }
-                }
-            });
-        }
+                });
+            }
+        });
     },
 
     applyStickerPrintStyles(isSingle = false) {
